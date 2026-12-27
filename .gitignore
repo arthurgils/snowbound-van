@@ -1,0 +1,10 @@
+.godot/
+.import/
+*.tmp
+*.log
+*.blend1
+*.blend2
+.DS_Store
+Thumbs.db
+.env
+.env.*
