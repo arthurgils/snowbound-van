@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://1g6dyxhvpv00"
-path="res://.godot/imported/van.glb-215bc105dfc931ab69e12471b1eb6810.scn"
+path="res://.godot/imported/van.glb-0fabfb53c885fd64e9b078cd5b5722e8.scn"
 
 [deps]
 
-source_file="res://van.glb"
-dest_files=["res://.godot/imported/van.glb-215bc105dfc931ab69e12471b1eb6810.scn"]
+source_file="res://Assets/Models/van.glb"
+dest_files=["res://.godot/imported/van.glb-0fabfb53c885fd64e9b078cd5b5722e8.scn"]
 
 [params]
 

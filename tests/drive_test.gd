@@ -1,7 +1,7 @@
 extends SceneTree
 
-# After importing game/, run from the repository root:
-# godot --headless --path game --script ../tests/drive_test.gd
+# After importing project.godot, run from the repository root:
+# godot --headless --path . --script tests/drive_test.gd
 var failed := false
 
 

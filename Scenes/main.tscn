@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://drive.gd" id="1_drive"]
-[ext_resource type="PackedScene" path="res://van.glb" id="2_van"]
-[ext_resource type="Script" path="res://valley.gd" id="3_route"]
-[ext_resource type="Script" path="res://hud.gd" id="4_hud"]
+[ext_resource type="Script" path="res://Scripts/drive.gd" id="1_drive"]
+[ext_resource type="PackedScene" path="res://Assets/Models/van.glb" id="2_van"]
+[ext_resource type="Script" path="res://Levels/valley.gd" id="3_route"]
+[ext_resource type="Script" path="res://Scripts/hud.gd" id="4_hud"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
 sky_top_color = Color(0.2, 0.51, 0.74, 1)

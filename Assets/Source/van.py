@@ -1,6 +1,6 @@
 """Generate the Snowbound camper with Blender 4.3.2 in a fresh background session.
 
-From the repository root: blender -b --factory-startup --python-exit-code 1 -P art/van.py
+From the repository root: blender -b --factory-startup --python-exit-code 1 -P Assets/Source/van.py
 Blender coordinates: X right, Y forward, Z up. Units are metres.
 """
 import math
