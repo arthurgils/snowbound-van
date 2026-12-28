@@ -9,7 +9,7 @@ Dirija uma camper por uma estrada de montanha entre pinheiros, neve e curvas de 
 ## Como jogar
 
 1. Abra o gerenciador de projetos do Godot 4.8 e selecione **Importar**.
-2. Selecione [game/project.godot](game/project.godot). O projeto em `experiments/codex-smoke` continua separado para o teste do cubo.
+2. Selecione [project.godot](project.godot). O projeto em `experiments/codex-smoke` continua separado para o teste do cubo.
 3. Aguarde a importação do modelo e pressione **F5**. O GLB já vem no repositório. O Blender é necessário apenas para recriar o modelo.
 
 | Tecla | Ação |
@@ -22,6 +22,17 @@ Dirija uma camper por uma estrada de montanha entre pinheiros, neve e curvas de 
 
 O velocímetro mostra km/h e indica a ré. A seta no mapa acompanha a posição e a direção da van. Se ficar preso de frente para a neve, dê ré para sair.
 
+## Estrutura
+
+As pastas seguem a organização usada no protótipo Forge.
+
+- `Assets/Models` contém modelos importados.
+- `Assets/Source` contém fontes reproduzíveis de arte.
+- `Scenes` contém cenas do Godot.
+- `Levels` contém lógica e recursos de percurso.
+- `Scripts` contém comportamento de gameplay e interface.
+- `tests` contém testes automatizados.
+
 ## Versão 0.1.0
 
 A direção é arcade. A pista é plana, com colisões nas margens e uma câmera que acompanha a van por trás. As faixas no chão representam marcas fixas de pneus. Não há deformação de neve, aderência variável, áudio ou clima dinâmico nesta etapa.
@@ -31,8 +42,8 @@ A direção é arcade. A pista é plana, com colisões nas margens e uma câmera
 Com o Godot no PATH, rode os comandos a partir da raiz do repositório.
 
 ```sh
-godot --headless --path game --import
-godot --headless --path game --fixed-fps 60 --script ../tests/drive_test.gd
+godot --headless --path . --import
+godot --headless --path . --fixed-fps 60 --script tests/drive_test.gd
 ```
 
 O teste injeta ações de direção, verifica as rodas, a câmera, o reinício e as colisões. Para conferir o teclado e a imagem em Forward+, execute também com F5.
