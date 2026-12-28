@@ -1,30 +1,46 @@
 # Snowbound Van
 
-Experimento de desenvolvimento guiado por prompts em Godot 4. Uma van percorre uma estrada de neve em uma floresta montanhosa, sem competição.
+Dirija uma camper por uma estrada de montanha entre pinheiros, neve e curvas de terra. O passeio segue um circuito de cerca de 990 m, sem cronômetro ou competição.
 
-## Estado
+![Van na estrada entre pinheiros nevados](docs/first-drive.jpg)
 
-Planejamento inicial. Ainda não há projeto executável nem código de jogo.
+*Prévia da cena inicial renderizada no Blender a partir da geometria exportada pelo Godot. A iluminação e a névoa do jogo diferem da prévia. O painel aparece durante a execução.*
 
-## Documentação
+## Como jogar
 
-- [GDD](docs/GDD.md)
+1. Abra o gerenciador de projetos do Godot 4.8 e selecione **Importar**.
+2. Selecione [game/project.godot](game/project.godot). O projeto em `experiments/codex-smoke` continua separado para o teste do cubo.
+3. Aguarde a importação do modelo e pressione **F5**. O GLB já vem no repositório. O Blender é necessário apenas para recriar o modelo.
+
+| Tecla | Ação |
+| --- | --- |
+| W ou ↑ | Acelerar |
+| A / D ou ← / → | Virar |
+| S ou ↓ | Frear e, mantendo a tecla, dar ré |
+| Espaço | Frear até parar |
+| R | Reposicionar a van e a câmera no início |
+
+O velocímetro mostra km/h e indica a ré. A seta no mapa acompanha a posição e a direção da van. Se ficar preso de frente para a neve, dê ré para sair.
+
+## Versão 0.1.0
+
+A direção é arcade. A pista é plana, com colisões nas margens e uma câmera que acompanha a van por trás. As faixas no chão representam marcas fixas de pneus. Não há deformação de neve, aderência variável, áudio ou clima dinâmico nesta etapa.
+
+## Verificação
+
+Com o Godot no PATH, rode os comandos a partir da raiz do repositório.
+
+```sh
+godot --headless --path game --import
+godot --headless --path game --fixed-fps 60 --script ../tests/drive_test.gd
+```
+
+O teste injeta ações de direção, verifica as rodas, a câmera, o reinício e as colisões. Para conferir o teclado e a imagem em Forward+, execute também com F5.
+
+## Projeto
+
+- [Design e escopo](docs/GDD.md)
 - [Experimentos gráficos](docs/RENDERING.md)
-- [Fluxo de agentes](docs/AGENTS.md)
-- [Instruções do projeto](AGENTS.md)
-
-## Ambiente proposto
-
-Godot 4.8, renderizador Forward+, Blender 4.3.2 para modelos em glTF/GLB. Registrar versões efetivamente usadas a cada teste. Abrir o projeto no Godot quando a primeira cena for criada.
-
-## Contribuição
-
-Consulte [CONTRIBUTING.md](CONTRIBUTING.md) para branches, commits e revisão de pull requests. O projeto usa documentação em português e mensagens de commit em inglês.
-
-## Ferramentas
-
-Godot e Blender são verificados no ambiente de desenvolvimento antes de cada etapa. As versões acima são a referência inicial do experimento. As configurações de agentes ficam em `.codex/` e as instruções compartilhadas em `AGENTS.md`.
-
-## Próxima etapa
-
-Criar a primeira cena jogável com van, estrada e câmera simples. Cada efeito gráfico será introduzido separadamente após validar a direção básica.
+- [Origem dos modelos e reprodução no Blender](docs/ASSETS.md)
+- [Fluxo dos agentes](docs/AGENTS.md) e [instruções](AGENTS.md)
+- [Padrões de contribuição e revisão por PR](CONTRIBUTING.md)
