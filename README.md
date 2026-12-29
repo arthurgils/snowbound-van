@@ -31,7 +31,7 @@ Clique em **Opções** no canto superior direito ou pressione **Esc**. O jogo pa
 |---|---|
 | [![Opções gráficas](docs/options/graphics.webp)](docs/options/graphics.webp) | [![Comandos da van](docs/options/controls.webp)](docs/options/controls.webp) |
 
-Em **Gráficos**, ative ou desative o ruído procedural, o relevo e a rugosidade de forma independente. A cena muda na hora. O jogo salva as escolhas em `user://graphics.cfg` e as recupera na próxima partida. Os três efeitos começam ativos na primeira execução.
+Em **Gráficos**, ative ou desative o ruído procedural, o relevo, a rugosidade e a oclusão ambiental de forma independente. A cena muda na hora. O jogo salva as escolhas em `user://graphics.cfg` e as recupera na próxima partida. Os quatro efeitos começam ativos na primeira execução.
 
 Em **Controles**, consulte os comandos da van. Para navegar pelo teclado, use as setas laterais com as abas em foco, **Tab** para mudar o foco e **Enter** para selecionar.
 
@@ -44,6 +44,7 @@ As pastas seguem a organização usada no protótipo Forge.
 - `Scenes` contém cenas do Godot.
 - `Levels` contém lógica e recursos de percurso.
 - `Scripts` contém comportamento de gameplay e interface.
+- `shaders` contém a projeção das sombras de contato na neve.
 - `tests` contém testes automatizados.
 
 ## Versão 0.1.0
@@ -56,7 +57,11 @@ Segure **W** a partir da largada. A primeira das 16 poças fica 12 m à frente, 
 
 Em **Opções → Gráficos → Rugosidade**, compare o brilho da terra, da lama e da água com a partida pausada. A opção preserva as poças e o movimento da suspensão.
 
-Desative os três [efeitos gráficos](docs/RENDERING.md) em **Opções → Gráficos** para ver os materiais originais.
+### Oclusão ambiental
+
+Na largada, abra **Esc → Gráficos → Oclusão ambiental** e observe a neve junto aos troncos e às balizas à direita. A van também ganha sombras de contato sob o chassi e os quatro pneus. Em Forward+, a opção ativa ainda o SSAO, que sombreia frestas e superfícies próximas entre si.
+
+Desative os quatro [efeitos gráficos](docs/RENDERING.md) em **Opções → Gráficos** para ver os materiais originais.
 
 ## Verificação
 
@@ -69,7 +74,7 @@ godot --headless --path . --fixed-fps 60 --script tests/surface_noise_test.gd
 godot --headless --path . --fixed-fps 60 --script tests/options_menu_test.gd
 ```
 
-Os testes verificam direção, rodas, câmera, reinício, colisões, suspensão nas poças e as oito combinações de efeitos. Também verificam a pausa, a navegação no menu e a recuperação das preferências. Para conferir o teclado e a imagem em Forward+, execute também com F5.
+Os testes verificam direção, rodas, câmera, reinício, colisões, suspensão nas poças e as 16 combinações de efeitos. Também verificam a pausa, a navegação no menu e a recuperação das preferências. Para conferir o teclado e a imagem em Forward+, execute também com F5.
 
 ## Projeto
 

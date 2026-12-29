@@ -32,6 +32,8 @@ class Puddle:
 		return depth * (1.0 - smoothstep(0.0, shoreline(local.angle()), local.length()))
 
 
+# Each circle stores its XZ centre and diameter in metres.
+var snow_contacts := PackedVector3Array()
 var route := PackedVector2Array()
 var _rng := RandomNumberGenerator.new()
 var _forest_rng := RandomNumberGenerator.new()
@@ -75,6 +77,8 @@ func _commit_surface(tool: SurfaceTool, label: String) -> void:
 
 
 func _road() -> void:
+	var banks := SurfaceTool.new()
+	banks.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var road := SurfaceTool.new()
 	road.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var ground := PlaneMesh.new()
@@ -84,6 +88,7 @@ func _road() -> void:
 	ground.material = mat
 	var plain := MeshInstance3D.new()
 	plain.mesh = ground
+	plain.name = "Plain"
 	plain.position.y = -0.055
 	add_child(plain)
 
@@ -120,19 +125,20 @@ func _road() -> void:
 				_pine(p + outwards * distance, _rng.randf_range(6, 16))
 			if i % 5 == 0:
 				var hill := p + outwards * _rng.randf_range(22, 33)
-				_ring(hill - Vector3.UP * 0.4, 13, 0, _rng.randf_range(2, 6), SNOW, 7)
+				_ring(hill - Vector3.UP * 0.4, 13, 0, _rng.randf_range(2, 6), SNOW, 7, banks)
 	for i in rows.size():
 		var a := rows[i-1]
 		var b := rows[i]
 		for k in palette.size():
 			var tint: Color = palette[k]
-			var target := road if k >= 3 and k <= 9 else _surface
+			var target := road if k >= 3 and k <= 9 else banks
 			_quad(a[k], a[k+1], b[k+1], b[k], tint.darkened(_rng.randf_range(0, 0.035)), target)
 		# Vertical faces follow the raised inner edges, keeping scenery clear of the van.
 		for k in [2, 11]:
 			var u := Vector3.UP * 2.5
 			_walls.append_array([a[k], a[k]+u, b[k], b[k], a[k]+u, b[k]+u])
 	_commit_surface(road, "Road")
+	_commit_surface(banks, "Snowbanks")
 
 
 func puddle_depth(world_position: Vector3) -> float:
@@ -206,6 +212,7 @@ func _draw_puddle(pool: Puddle, water: SurfaceTool, mud: SurfaceTool) -> void:
 
 
 func _marker(p: Vector3) -> void:
+	snow_contacts.append(Vector3(p.x, p.z, 1.15))
 	_ring(p, 0.095, 0.095, 1.18, Color("443d3d"), 6)
 	_ring(p + Vector3.UP*1.18, 0.097, 0.097, 0.23, Color("ff592a"), 6)
 	_ring(p + Vector3.UP*1.41, 0.098, 0, 0.11, SNOW, 6)
@@ -220,6 +227,7 @@ func _pine(p: Vector3, height: float) -> void:
 	var snow_line := _forest_rng.randf_range(0.058, 0.155)
 	if _forest_rng.randf() < 0.17:
 		height *= 0.53
+	snow_contacts.append(Vector3(p.x, p.z, clampf(height * 0.49, 1.4, 6.0)))
 	_ring(p - Vector3.UP*0.12, height*0.032, height*0.02, height*0.49, Color("584849"), 5)
 	for tier in 3:
 		var base := p + Vector3.UP * height * (0.14 + tier*0.21)
@@ -249,14 +257,15 @@ func _peaks() -> void:
 			_triangle(line[j-1], line[j], tip, SNOW)
 
 
-func _ring(p: Vector3, base: float, top: float, height: float, color: Color, sides: int) -> void:
+func _ring(p: Vector3, base: float, top: float, height: float, color: Color, sides: int,
+		tool := _surface) -> void:
 	var q := p + Vector3.UP * height
 	var a := Vector3.FORWARD
 	for i in range(1, sides+1):
 		var b := Vector3.FORWARD.rotated(Vector3.UP, TAU*i/sides)
-		_triangle(p + a*base, p + b*base, q + b*top, color)
+		_triangle(p + a*base, p + b*base, q + b*top, color, tool)
 		if top > 0:
-			_triangle(p + a*base, q + b*top, q + a*top, color)
+			_triangle(p + a*base, q + b*top, q + a*top, color, tool)
 		a = b
 
 
