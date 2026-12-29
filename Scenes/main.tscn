@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://Levels/valley.gd" id="3_route"]
 [ext_resource type="Script" path="res://Scripts/hud.gd" id="4_hud"]
 [ext_resource type="Script" path="res://Scripts/surface_noise.gd" id="5_noise"]
+[ext_resource type="PackedScene" path="res://Scenes/options_menu.tscn" id="6_options"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
 sky_top_color = Color(0.2, 0.51, 0.74, 1)
@@ -78,3 +79,5 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("4_hud")
+
+[node name="Options" parent="HUD" instance=ExtResource("6_options")]

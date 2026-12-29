@@ -21,7 +21,7 @@ Normal map não deforma o terreno. Para sulcos ou afundamento dos pneus, testar 
 
 ## Etapa 1 — Ruído procedural
 
-O efeito começa ligado. Pressione **N** para alternar o ruído de cor ou ajuste `Noise Enabled` em `Main` antes de iniciar. Para reproduzir as capturas desta etapa, desligue também o relevo com **M**. A mudança de cor preserva geometria, colisões, normais e rugosidade.
+Abra **Opções → Gráficos** com **Esc**. Para reproduzir as capturas desta etapa, desative **Relevo (normal map)** e alterne **Ruído procedural**. A mudança de cor preserva geometria, colisões, normais e rugosidade.
 
 | Sem ruído | Com ruído |
 |---|---|
@@ -47,7 +47,7 @@ O acréscimo médio foi de 39,36 ms por quadro (+16,7%) em renderização por so
 
 ## Etapa 2 — Normal map
 
-Pressione **M** para alternar o relevo aparente ou ajuste `Normals Enabled` em `Main` antes de iniciar. Nas duas capturas, o ruído de cor está ligado. Observe a margem de neve à esquerda, os pinheiros e a lateral da van.
+Em **Opções → Gráficos**, alterne **Relevo (normal map)**. Nas duas capturas, o ruído de cor está ligado. Observe a margem de neve à esquerda, os pinheiros e a lateral da van.
 
 | Apenas ruído de cor | Ruído de cor e normal map |
 |---|---|
@@ -55,7 +55,7 @@ Pressione **M** para alternar o relevo aparente ou ajuste `Normals Enabled` em `
 
 As sete malhas compartilham uma `NoiseTexture2D` de 512 × 512 com `as_normal_map` e `bump_strength` de 1,6. A textura deriva da mesma instância de FastNoiseLite usada pela cor, antes das rampas de contraste. A projeção triplanar local mantém os detalhes alinhados durante o movimento. O valor de `normal_scale` é 0,76 no cenário e 0,18 na van e nas rodas.
 
-O mapa muda a resposta à luz e preserva a silhueta, a rugosidade e a colisão. Desligar **N** permite ver só o relevo. Desligar ambos os efeitos restaura os materiais originais. Alternar os efeitos reutiliza as texturas existentes.
+O mapa muda a resposta à luz e preserva a silhueta, a rugosidade e a colisão. Desligar **Ruído procedural** permite ver só o relevo. Desligar ambos os efeitos restaura os materiais originais. Alternar os efeitos reutiliza as texturas existentes.
 
 ### Medição das normais em Compatibility
 

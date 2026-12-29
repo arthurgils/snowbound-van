@@ -19,10 +19,21 @@ Dirija uma camper por uma estrada de montanha entre pinheiros, neve e curvas de 
 | S ou ↓ | Frear e, mantendo a tecla, dar ré |
 | Espaço | Frear até parar |
 | R | Reposicionar a van e a câmera no início |
-| N | Alternar o ruído de cor |
-| M | Alternar o relevo aparente dos materiais (normal map) |
+| Esc | Abrir ou fechar o menu de opções |
 
 O velocímetro mostra km/h e indica a ré. A seta no mapa acompanha a posição e a direção da van. Se ficar preso de frente para a neve, dê ré para sair.
+
+## Opções
+
+Clique em **Opções** no canto superior direito ou pressione **Esc**. O jogo pausa e a van continua visível. Para retomar a partida, use **Voltar à estrada** ou **Esc**.
+
+| Gráficos | Controles |
+|---|---|
+| [![Opções gráficas](docs/options/graphics.webp)](docs/options/graphics.webp) | [![Comandos da van](docs/options/controls.webp)](docs/options/controls.webp) |
+
+Em **Gráficos**, ative ou desative o ruído procedural e o relevo de forma independente. A cena muda na hora. O jogo salva as escolhas em `user://graphics.cfg` e as recupera na próxima partida. Os dois efeitos começam ativos na primeira execução.
+
+Em **Controles**, consulte os comandos da van. Para navegar pelo teclado, use as setas laterais com as abas em foco, **Tab** para mudar o foco e **Enter** para selecionar.
 
 ## Estrutura
 
@@ -39,7 +50,7 @@ As pastas seguem a organização usada no protótipo Forge.
 
 A direção é arcade. A pista é plana, com colisões nas margens e uma câmera que acompanha a van por trás. As faixas no chão representam marcas fixas de pneus. Não há deformação de neve, aderência variável, áudio ou clima dinâmico nesta etapa.
 
-Os dois [efeitos gráficos](docs/RENDERING.md) começam ligados e funcionam de forma independente. Para comparar o relevo, pare a van e pressione **M**. Observe a luz nas margens de neve à esquerda e na lateral da van. Com **N** e **M** desligados, a cena volta aos materiais originais.
+Desative os dois [efeitos gráficos](docs/RENDERING.md) em **Opções → Gráficos** para ver os materiais originais.
 
 ## Verificação
 
@@ -49,9 +60,10 @@ Com o Godot no PATH, rode os comandos a partir da raiz do repositório.
 godot --headless --path . --import
 godot --headless --path . --fixed-fps 60 --script tests/drive_test.gd
 godot --headless --path . --fixed-fps 60 --script tests/surface_noise_test.gd
+godot --headless --path . --fixed-fps 60 --script tests/options_menu_test.gd
 ```
 
-Os testes verificam direção, rodas, câmera, reinício, colisões e as quatro combinações de **N** e **M**. Para conferir o teclado e a imagem em Forward+, execute também com F5.
+Os testes verificam direção, rodas, câmera, reinício, colisões e as quatro combinações de efeitos. Também verificam a pausa, a navegação no menu e a recuperação das preferências. Para conferir o teclado e a imagem em Forward+, execute também com F5.
 
 ## Projeto
 

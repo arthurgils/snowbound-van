@@ -34,16 +34,6 @@ func _ready() -> void:
 	effects_changed.emit(noise_enabled, normals_enabled)
 
 
-func _unhandled_key_input(event: InputEvent) -> void:
-	if event.is_action_pressed("toggle_noise"):
-		noise_enabled = not noise_enabled
-	elif event.is_action_pressed("toggle_normals"):
-		normals_enabled = not normals_enabled
-	else:
-		return
-	get_viewport().set_input_as_handled()
-
-
 func _prepare(branch: Node3D, tile_size: float, contrast: float, strength: float) -> void:
 	var texture := _make_texture(contrast)
 	var variants: Dictionary[StandardMaterial3D, StandardMaterial3D] = {}
