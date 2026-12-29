@@ -20,6 +20,7 @@ var settings_path := "user://graphics.cfg"
 @onready var _tabs: TabContainer = %Tabs
 @onready var _noise: Button = %Noise
 @onready var _normals: Button = %Normals
+@onready var _roughness: Button = %Roughness
 
 
 func _ready() -> void:
@@ -30,6 +31,7 @@ func _ready() -> void:
 	%Resume.pressed.connect(_set_open.bind(false))
 	_noise.toggled.connect(_save_graphics)
 	_normals.toggled.connect(_save_graphics)
+	_roughness.toggled.connect(_save_graphics)
 
 
 func _input(event: InputEvent) -> void:
@@ -57,8 +59,10 @@ func _load_graphics() -> void:
 	if not settings_path.is_empty() and config.load(settings_path) == OK:
 		_scene.noise_enabled = config.get_value("graphics", "noise", _scene.noise_enabled)
 		_scene.normals_enabled = config.get_value("graphics", "normals", _scene.normals_enabled)
+		_scene.roughness_enabled = config.get_value("graphics", "roughness", _scene.roughness_enabled)
 	_noise.button_pressed = _scene.noise_enabled
 	_normals.button_pressed = _scene.normals_enabled
+	_roughness.button_pressed = _scene.roughness_enabled
 
 
 func _save_graphics(_pressed: bool) -> void:
@@ -66,9 +70,12 @@ func _save_graphics(_pressed: bool) -> void:
 		_scene.noise_enabled = _noise.button_pressed
 	if _scene.normals_enabled != _normals.button_pressed:
 		_scene.normals_enabled = _normals.button_pressed
+	if _scene.roughness_enabled != _roughness.button_pressed:
+		_scene.roughness_enabled = _roughness.button_pressed
 	var config := ConfigFile.new()
 	config.set_value("graphics", "noise", _scene.noise_enabled)
 	config.set_value("graphics", "normals", _scene.normals_enabled)
+	config.set_value("graphics", "roughness", _scene.roughness_enabled)
 	if config.save(settings_path) != OK:
 		%Hint.text = "Não foi possível salvar. Ajustes válidos nesta sessão."
 
@@ -140,6 +147,7 @@ func _style_menu() -> void:
 	_tabs.get_tab_bar().focus_mode = FOCUS_ALL
 	_noise.draw.connect(_draw_switch.bind(_noise, "Varia a cor das superfícies."))
 	_normals.draw.connect(_draw_switch.bind(_normals, "Realça os detalhes com a luz."))
+	_roughness.draw.connect(_draw_switch.bind(_roughness, "Varia o brilho do solo e da água."))
 
 
 func _draw_switch(button: Button, description: String) -> void:

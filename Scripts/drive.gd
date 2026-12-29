@@ -1,7 +1,10 @@
 extends CharacterBody3D
 
 const WHEELBASE := 2.9
+const TRACK_WIDTH := 1.78
 const WHEEL_RADIUS := 0.36
+const SPRING := 225.0 # Stiffness per unit mass, s^-2.
+const DAMPING := 17.0 # Damping per unit mass, s^-1.
 const MAX_SPEED := 16.0
 const REVERSE_SPEED := 5.0
 
@@ -11,8 +14,13 @@ var _steering := 0.0
 var _spin := 0.0
 var _camera_yaw := 0.0
 var _wheels: Array[Node3D] = []
+# Sprung corner heights relative to the road, in FL, FR, RL, RR order.
+var _heights := Vector4.ZERO
+var _vertical_speeds := Vector4.ZERO
 
 @onready var _camera: Camera3D = $"../Camera"
+@onready var _valley := $"../Valley"
+@onready var _body: Node3D = $Model/Camper
 
 
 func _ready() -> void:
@@ -45,7 +53,9 @@ func reset_drive() -> void:
 	_steering = 0.0
 	_spin = 0.0
 	_camera_yaw = global_rotation.y
-	_update_wheels(0.0)
+	_heights = Vector4.ZERO
+	_vertical_speeds = Vector4.ZERO
+	_update_wheels(0.0, 0.0)
 	_update_camera(0.0)
 	reset_physics_interpolation()
 	_camera.reset_physics_interpolation()
@@ -82,14 +92,29 @@ func _physics_process(delta: float) -> void:
 	if is_on_wall():
 		speed = velocity.dot(forward)
 	_spin = fmod(_spin - get_position_delta().dot(forward) / WHEEL_RADIUS, TAU)
-	_update_wheels(angle)
+	_update_wheels(angle, delta)
 	_update_camera(delta)
 
 
-func _update_wheels(angle: float) -> void:
+func _update_wheels(angle: float, delta: float) -> void:
 	var roll := Basis(Vector3.RIGHT, _spin)
+	var contacts := Vector4.ZERO
 	for i in _wheels.size():
-		_wheels[i].basis = Basis(Vector3.UP, angle) * roll if i < 2 else roll
+		var wheel := _wheels[i]
+		wheel.basis = Basis(Vector3.UP, angle) * roll if i < 2 else roll
+		contacts[i] = -_valley.puddle_depth(wheel.global_position)
+		wheel.position.y = WHEEL_RADIUS + contacts[i]
+
+	# Wheels follow the submerged profile. The chassis responds through damped springs
+	# while the driving collider and chase camera keep their flat-road reference.
+	_vertical_speeds += ((contacts - _heights) * SPRING - _vertical_speeds * DAMPING) * delta
+	_heights += _vertical_speeds * delta
+	var front := (_heights.x + _heights.y) * 0.5
+	var rear := (_heights.z + _heights.w) * 0.5
+	var right_minus_left := (_heights.y + _heights.w - _heights.x - _heights.z) * 0.5
+	_body.position.y = (front + rear) * 0.5
+	_body.rotation.x = atan2(front - rear, WHEELBASE)
+	_body.rotation.z = atan2(right_minus_left, TRACK_WIDTH)
 
 
 func _update_camera(delta: float) -> void:
