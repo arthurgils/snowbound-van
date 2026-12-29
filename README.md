@@ -31,7 +31,7 @@ Clique em **Opções** no canto superior direito ou pressione **Esc**. O jogo pa
 |---|---|
 | [![Opções gráficas](docs/options/graphics.webp)](docs/options/graphics.webp) | [![Comandos da van](docs/options/controls.webp)](docs/options/controls.webp) |
 
-Em **Gráficos**, ative ou desative o ruído procedural e o relevo de forma independente. A cena muda na hora. O jogo salva as escolhas em `user://graphics.cfg` e as recupera na próxima partida. Os dois efeitos começam ativos na primeira execução.
+Em **Gráficos**, ative ou desative o ruído procedural, o relevo e a rugosidade de forma independente. A cena muda na hora. O jogo salva as escolhas em `user://graphics.cfg` e as recupera na próxima partida. Os três efeitos começam ativos na primeira execução.
 
 Em **Controles**, consulte os comandos da van. Para navegar pelo teclado, use as setas laterais com as abas em foco, **Tab** para mudar o foco e **Enter** para selecionar.
 
@@ -48,9 +48,15 @@ As pastas seguem a organização usada no protótipo Forge.
 
 ## Versão 0.1.0
 
-A direção é arcade. A pista é plana, com colisões nas margens e uma câmera que acompanha a van por trás. As faixas no chão representam marcas fixas de pneus. Não há deformação de neve, aderência variável, áudio ou clima dinâmico nesta etapa.
+A direção é arcade. A câmera acompanha a van por trás e as margens limitam o trajeto. As faixas no chão representam marcas fixas de pneus. Não há deformação de neve, aderência variável, áudio ou clima dinâmico nesta etapa.
 
-Desative os dois [efeitos gráficos](docs/RENDERING.md) em **Opções → Gráficos** para ver os materiais originais.
+### Poças e suspensão
+
+Segure **W** a partir da largada. A primeira das 16 poças fica 12 m à frente, no caminho das rodas direitas. A suspensão responde à profundidade de cada roda e a carroceria se inclina levemente. A câmera e o colisor principal permanecem no plano da pista. Pressione **R** para repetir a travessia.
+
+Em **Opções → Gráficos → Rugosidade**, compare o brilho da terra, da lama e da água com a partida pausada. A opção preserva as poças e o movimento da suspensão.
+
+Desative os três [efeitos gráficos](docs/RENDERING.md) em **Opções → Gráficos** para ver os materiais originais.
 
 ## Verificação
 
@@ -63,7 +69,7 @@ godot --headless --path . --fixed-fps 60 --script tests/surface_noise_test.gd
 godot --headless --path . --fixed-fps 60 --script tests/options_menu_test.gd
 ```
 
-Os testes verificam direção, rodas, câmera, reinício, colisões e as quatro combinações de efeitos. Também verificam a pausa, a navegação no menu e a recuperação das preferências. Para conferir o teclado e a imagem em Forward+, execute também com F5.
+Os testes verificam direção, rodas, câmera, reinício, colisões, suspensão nas poças e as oito combinações de efeitos. Também verificam a pausa, a navegação no menu e a recuperação das preferências. Para conferir o teclado e a imagem em Forward+, execute também com F5.
 
 ## Projeto
 

@@ -77,6 +77,11 @@ func _run() -> void:
 	_click(menu.get_node("%Normals"))
 	_check(not scene.noise_enabled and not scene.normals_enabled, "Normals switch failed")
 	_click(menu.get_node("%Noise"))
+	_check(scene.roughness_enabled and menu.get_node("%Roughness").button_pressed,
+		"Roughness should be on by default")
+	_click(menu.get_node("%Roughness"))
+	_check(not scene.roughness_enabled and scene.noise_enabled and not scene.normals_enabled,
+		"Roughness switch affected another setting")
 	_click(menu.get_node("%Resume"))
 	for i in 6:
 		await physics_frame
@@ -88,9 +93,11 @@ func _run() -> void:
 	_check(not paused and not tabs.is_visible_in_tree(), "Escape did not resume")
 	scene.free()
 	scene = _start()
-	_check(scene.noise_enabled and not scene.normals_enabled, "Preferences not restored")
+	_check(scene.noise_enabled and not scene.normals_enabled and not scene.roughness_enabled,
+		"Preferences not restored")
 	var options := scene.get_node("HUD/Options")
-	_check(options.get_node("%Noise").button_pressed and not options.get_node("%Normals").button_pressed,
+	_check(options.get_node("%Noise").button_pressed and not options.get_node("%Normals").button_pressed
+		and not options.get_node("%Roughness").button_pressed,
 		"Switches do not match restored settings")
 	scene.free()
 	DirAccess.remove_absolute(settings)

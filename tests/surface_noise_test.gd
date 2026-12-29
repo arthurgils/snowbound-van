@@ -24,6 +24,9 @@ func _run() -> void:
 	var variants: Array[StandardMaterial3D] = []
 	var normal_map: NoiseTexture2D
 	var textures: Dictionary[Node, Texture2D] = {}
+	var colors: Array[Texture2D] = []
+	var roughness_map: Texture2D
+	var scales: Dictionary[String, float] = {}
 	for instance: MeshInstance3D in meshes:
 		var base := instance.mesh.surface_get_material(0) as StandardMaterial3D
 		var active := instance.get_active_material(0) as StandardMaterial3D
@@ -32,9 +35,16 @@ func _run() -> void:
 		var label := str(instance.get_path())
 		_check(active != base and base.albedo_texture == null, "Modified source: " + label)
 		_check(active.vertex_color_use_as_albedo == base.vertex_color_use_as_albedo
-			and active.roughness == base.roughness and active.cull_mode == base.cull_mode,
+			and active.cull_mode == base.cull_mode,
 			"Base material properties changed: " + label)
+		_check(base.roughness_texture == null and active.roughness_texture != null,
+			"Expected roughness only on variant: " + label)
+		if not roughness_map:
+			roughness_map = active.roughness_texture
+		_check(active.roughness_texture == roughness_map, "Unshared roughness map: " + label)
+		scales[base.resource_name] = active.roughness
 		var texture := active.albedo_texture as NoiseTexture2D
+		colors.append(texture)
 		_check(texture and texture.noise is FastNoiseLite and texture.seamless
 			and texture.generate_mipmaps, "Missing tiled noise: " + label)
 		_check(active.uv1_triplanar and not active.uv1_world_triplanar, "Projection: " + label)
@@ -46,12 +56,21 @@ func _run() -> void:
 		if not normal_map:
 			normal_map = normals
 		_check(normal_map == normals, "Unshared normal map: " + label)
+		if base.resource_name == "Water":
+			continue
 		var branch := instance.get_parent()
 		_check(textures.get(branch, texture) == texture, "Unshared texture: " + label)
 		textures[branch] = texture
 	_check(textures.has(scene.get_node("Valley")) and textures.has(scene.get_node("Van/Model")),
 		"Expected both scenery and vehicle")
+	_check(scales.has_all(["Water", "Mud", "Road", "Landscape"])
+		and scales["Water"] < scales["Mud"] and scales["Mud"] < scales["Road"]
+		and scales["Road"] < scales["Landscape"], "Expected increasing roughness from water to snow")
 	await process_frame
+	var roughness := roughness_map.get_image()
+	_check(roughness and roughness.has_mipmaps()
+		and roughness.get_pixel(0, 0) != roughness.get_pixelv(roughness.get_size() / 2),
+		"Expected a nonuniform roughness map")
 	for texture: Texture2D in textures.values():
 		var image := texture.get_image()
 		_check(image and image.has_mipmaps() and not image.is_invisible()
@@ -61,24 +80,27 @@ func _run() -> void:
 		and relief.get_pixel(0, 0) != relief.get_pixelv(relief.get_size() / 2),
 		"Expected a nonuniform normal map")
 
-	scene.normals_enabled = false
-	for i in meshes.size():
-		var color_only := meshes[i].get_active_material(0) as StandardMaterial3D
-		_check(not color_only.normal_enabled and color_only.albedo_texture == textures[meshes[i].get_parent()],
-			"Disabling normals did not leave the colour map intact")
-	scene.noise_enabled = false
-	for i in meshes.size():
-		_check(meshes[i].get_active_material(0) == originals[i], "Did not restore source")
-	scene.normals_enabled = true
-	for i in meshes.size():
-		var relief_only := meshes[i].get_active_material(0) as StandardMaterial3D
-		_check(relief_only.normal_enabled and relief_only.normal_texture == normal_map
-			and relief_only.albedo_texture == null and relief_only.albedo_color == originals[i].albedo_color,
-			"Normal map alone altered the base colour")
-	scene.noise_enabled = true
-	for i in meshes.size():
-		_check(meshes[i].get_active_material(0) == variants[i] and variants[i].normal_enabled
-			and variants[i].albedo_texture == textures[meshes[i].get_parent()], "Maps were not reused")
+	# Check independence, including roughness alone and all effects disabled.
+	for mask in 8:
+		scene.noise_enabled = bool(mask & 1)
+		scene.normals_enabled = bool(mask & 2)
+		scene.roughness_enabled = bool(mask & 4)
+		for i in meshes.size():
+			var active := meshes[i].get_active_material(0) as StandardMaterial3D
+			var base := originals[i]
+			var label := "%s, mask %d" % [meshes[i].name, mask]
+			_check(active == (base if mask == 0 else variants[i]), "Unexpected material: " + label)
+			_check(active.albedo_texture == (colors[i] if scene.noise_enabled else null),
+				"Colour switch failed: " + label)
+			if not scene.noise_enabled:
+				_check(active.albedo_color == base.albedo_color, "Changed base colour: " + label)
+			_check(active.normal_enabled == scene.normals_enabled
+				and (not scene.normals_enabled or active.normal_texture == normal_map),
+				"Normals switch failed: " + label)
+			_check(active.roughness_texture == (roughness_map if scene.roughness_enabled else null),
+				"Roughness switch failed: " + label)
+			if not scene.roughness_enabled:
+				_check(active.roughness == base.roughness, "Changed base roughness: " + label)
 	if not failed:
-		print("PASS: procedural colour and normals on %d meshes, all four material states" % meshes.size())
+		print("PASS: colour, normals and roughness on %d meshes, all eight material states" % meshes.size())
 	quit(1 if failed else 0)

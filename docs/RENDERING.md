@@ -53,9 +53,9 @@ Em **Opções → Gráficos**, alterne **Relevo (normal map)**. Nas duas captura
 |---|---|
 | [![Relevo desligado](normals/off.webp)](normals/off.webp) | [![Relevo ligado](normals/on.webp)](normals/on.webp) |
 
-As sete malhas compartilham uma `NoiseTexture2D` de 512 × 512 com `as_normal_map` e `bump_strength` de 1,6. A textura deriva da mesma instância de FastNoiseLite usada pela cor, antes das rampas de contraste. A projeção triplanar local mantém os detalhes alinhados durante o movimento. O valor de `normal_scale` é 0,76 no cenário e 0,18 na van e nas rodas.
+As malhas compartilham uma `NoiseTexture2D` de 512 × 512 com `as_normal_map` e `bump_strength` de 1,6. A textura deriva da mesma instância de FastNoiseLite usada pela cor, antes das rampas de contraste. A projeção triplanar local mantém os detalhes alinhados durante o movimento. O valor de `normal_scale` é 0,76 no cenário e 0,18 na van e nas rodas.
 
-O mapa muda a resposta à luz e preserva a silhueta, a rugosidade e a colisão. Desligar **Ruído procedural** permite ver só o relevo. Desligar ambos os efeitos restaura os materiais originais. Alternar os efeitos reutiliza as texturas existentes.
+O mapa muda a resposta à luz e preserva a silhueta, a rugosidade e a colisão. Desligar **Ruído procedural** permite ver só o relevo. Para reproduzir as capturas das etapas 1 e 2, desligue a rugosidade. Desligar os três efeitos restaura os materiais originais. Alternar os efeitos reutiliza as texturas existentes.
 
 ### Medição das normais em Compatibility
 
@@ -67,6 +67,43 @@ Usamos o mesmo procedimento da etapa 1 em Godot 4.8, 1280 × 720, MSAA 2× e Mes
 | Ligado | 329,90 ms | 3,03 |
 
 A diferença média foi de 12,88 ms por quadro (+4,1%). Os dois blocos com o mapa desligado variaram de 297,87 a 336,17 ms, amplitude maior que a diferença observada. Esta medição é inconclusiva quanto ao custo do efeito. A validação em GPU com Forward+ permanece pendente por falta de Vulkan neste ambiente.
+
+## Etapa 3 — Rugosidade e poças
+
+Em **Opções → Gráficos**, alterne **Rugosidade**. O controle muda o brilho dos materiais e mantém a geometria e a suspensão. As capturas mostram a primeira poça com o mesmo enquadramento, ruído de cor e normais.
+
+| Rugosidade original | Mapa de rugosidade ativo |
+|---|---|
+| [![Sem o mapa](roughness/off.webp)](roughness/off.webp) | [![Com o mapa](roughness/on.webp)](roughness/on.webp) |
+
+O canal vermelho de uma textura procedural de 512 × 512 modula a rugosidade do StandardMaterial3D. O mapa tem mipmaps e usa o mesmo ruído e as mesmas coordenadas locais da cor e das normais. A água tem relevo e contraste de cor mais suaves para manter o brilho do céu. Os filetes claros são detalhes da malha. Reflexos planares e SSR ficam para outro experimento.
+
+| Material | Multiplicador de rugosidade |
+|---|---:|
+| Água | 0,13 |
+| Lama | 0,44 |
+| Van e rodas | 0,64 |
+| Terra | 0,82 |
+| Neve e restante da paisagem | 0,98 |
+
+### Travessia
+
+![Roda dianteira direita na primeira poça](roughness/crossing.webp)
+
+As 16 poças têm lâmina de água plana, contorno irregular e profundidade central de 8 a 12 cm. O perfil submerso é calculado sob cada roda a partir do mesmo contorno usado na malha. Quatro molas amortecidas controlam a altura e as inclinações longitudinal e lateral da carroceria. O colisor principal continua plano e a câmera fica estável. A simulação não altera a aderência nem desloca a água.
+
+Segurando **W** desde a largada a 60 Hz, a roda dianteira direita desceu cerca de 10 cm na primeira poça. A carroceria oscilou 2,3 cm e atingiu aproximadamente 1,5° de inclinação lateral antes de estabilizar.
+
+### Medição da rugosidade em Compatibility
+
+Godot 4.8, 1280 × 720, MSAA 2×, Mesa llvmpipe em CPU AMD EPYC 9V74. A câmera ficou fixa diante da primeira poça, sem HUD, com ruído de cor e normais ligados. Cada um dos quatro blocos teve cinco quadros de aquecimento e 20 medidos, na ordem desligado, ligado, ligado e desligado.
+
+| Mapa de rugosidade | Tempo médio por quadro | FPS |
+|---|---:|---:|
+| Desligado | 257,60 ms | 3,88 |
+| Ligado | 251,82 ms | 3,97 |
+
+A diferença de 5,78 ms ficou dentro da variação entre os blocos. A medição em CPU é inconclusiva quanto ao custo do efeito. A validação em Forward+ depende de um ambiente com Vulkan.
 
 ## Referências
 - https://docs.godotengine.org/en/stable/tutorials/3d/environment_and_post_processing.html
