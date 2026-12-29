@@ -1,0 +1,99 @@
+extends SceneTree
+
+var failed := false
+var settings: String
+
+
+func _initialize() -> void:
+	settings = "user://test-graphics-%d.cfg" % Time.get_ticks_usec()
+	create_timer(20.0).timeout.connect(func(): quit(1))
+	_run.call_deferred()
+
+
+func _check(ok: bool, message: String) -> void:
+	if not ok:
+		failed = true
+		push_error(message)
+
+
+func _start() -> Node:
+	var scene := (load("res://Scenes/main.tscn") as PackedScene).instantiate()
+	scene.get_node("HUD/Options").settings_path = settings
+	root.add_child(scene)
+	return scene
+
+
+func _key(key: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = key
+	event.physical_keycode = key
+	event.pressed = true
+	root.push_input(event)
+	event.pressed = false
+	root.push_input(event)
+
+
+func _click(control: Control) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.position = control.get_global_rect().get_center()
+	event.pressed = true
+	root.push_input(event, true)
+	event.pressed = false
+	root.push_input(event, true)
+
+
+func _run() -> void:
+	var scene := _start()
+	var menu := scene.get_node("HUD/Options")
+	var van := scene.get_node("Van") as CharacterBody3D
+	var tabs := menu.get_node("%Tabs") as TabContainer
+	await process_frame
+	_key(KEY_N)
+	_key(KEY_M)
+	_check(scene.noise_enabled and scene.normals_enabled, "Old shortcuts are still active")
+	Input.action_press("drive_forward")
+	for i in 12:
+		await physics_frame
+	_key(KEY_ESCAPE)
+	var stopped := van.transform
+	for i in 8:
+		await physics_frame
+	_check(paused and tabs.is_visible_in_tree() and van.transform == stopped, "Pause failed")
+	_key(KEY_RIGHT)
+	await process_frame
+	_check(tabs.current_tab == 1 and menu.get_node("%Controles").get_child_count() == 6,
+		"Missing driving controls or keyboard navigation")
+	var keys := PackedStringArray()
+	for row in menu.get_node("%Controles").get_children():
+		for key in row.get_children().slice(1):
+			keys.append(key.text)
+	_check(" ".join(keys) == "W ↑ S ↓ A ← D → Espaço R", "Incorrect driving keys")
+	_key(KEY_LEFT)
+	await process_frame
+	_key(KEY_TAB)
+	_key(KEY_ENTER)
+	_check(not scene.noise_enabled and scene.normals_enabled, "Keyboard switch failed")
+	_click(menu.get_node("%Normals"))
+	_check(not scene.noise_enabled and not scene.normals_enabled, "Normals switch failed")
+	_click(menu.get_node("%Noise"))
+	_click(menu.get_node("%Resume"))
+	for i in 6:
+		await physics_frame
+	Input.action_release("drive_forward")
+	_check(not paused and van.transform != stopped, "Resume failed")
+	_click(menu.get_node("Open"))
+	_check(paused and tabs.is_visible_in_tree(), "HUD button failed")
+	_key(KEY_ESCAPE)
+	_check(not paused and not tabs.is_visible_in_tree(), "Escape did not resume")
+	scene.free()
+	scene = _start()
+	_check(scene.noise_enabled and not scene.normals_enabled, "Preferences not restored")
+	var options := scene.get_node("HUD/Options")
+	_check(options.get_node("%Noise").button_pressed and not options.get_node("%Normals").button_pressed,
+		"Switches do not match restored settings")
+	scene.free()
+	DirAccess.remove_absolute(settings)
+	if not failed:
+		print("PASS: pause, tabs, driving controls, switches, resume and saved preferences")
+	quit(1 if failed else 0)

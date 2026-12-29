@@ -14,17 +14,9 @@ func _check(ok: bool, message: String) -> void:
 		push_error(message)
 
 
-func _press(key: Key) -> void:
-	var event := InputEventKey.new()
-	event.physical_keycode = key
-	event.pressed = true
-	root.push_input(event)
-	event.pressed = false
-	root.push_input(event)
-
-
 func _run() -> void:
 	var scene := (load("res://Scenes/main.tscn") as PackedScene).instantiate()
+	scene.get_node("HUD/Options").settings_path = ""
 	root.add_child(scene)
 	await process_frame
 	var meshes := scene.find_children("*", "MeshInstance3D", true, false)
@@ -69,24 +61,24 @@ func _run() -> void:
 		and relief.get_pixel(0, 0) != relief.get_pixelv(relief.get_size() / 2),
 		"Expected a nonuniform normal map")
 
-	_press(KEY_M)
+	scene.normals_enabled = false
 	for i in meshes.size():
 		var color_only := meshes[i].get_active_material(0) as StandardMaterial3D
 		_check(not color_only.normal_enabled and color_only.albedo_texture == textures[meshes[i].get_parent()],
-			"M did not leave the colour map intact")
-	_press(KEY_N)
+			"Disabling normals did not leave the colour map intact")
+	scene.noise_enabled = false
 	for i in meshes.size():
 		_check(meshes[i].get_active_material(0) == originals[i], "Did not restore source")
-	_press(KEY_M)
+	scene.normals_enabled = true
 	for i in meshes.size():
 		var relief_only := meshes[i].get_active_material(0) as StandardMaterial3D
 		_check(relief_only.normal_enabled and relief_only.normal_texture == normal_map
 			and relief_only.albedo_texture == null and relief_only.albedo_color == originals[i].albedo_color,
 			"Normal map alone altered the base colour")
-	_press(KEY_N)
+	scene.noise_enabled = true
 	for i in meshes.size():
 		_check(meshes[i].get_active_material(0) == variants[i] and variants[i].normal_enabled
 			and variants[i].albedo_texture == textures[meshes[i].get_parent()], "Maps were not reused")
 	if not failed:
-		print("PASS: procedural colour and normals on %d meshes, all four N/M states" % meshes.size())
+		print("PASS: procedural colour and normals on %d meshes, all four material states" % meshes.size())
 	quit(1 if failed else 0)

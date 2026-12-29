@@ -7,7 +7,6 @@ const MAP_SCALE := 0.34
 @onready var van := $"../../Van"
 @onready var valley := $"../../Valley"
 var _map := PackedVector2Array()
-var _intro := 8.0
 
 
 func _ready() -> void:
@@ -20,8 +19,7 @@ func _map_point(point: Vector2) -> Vector2:
 	return (point - Vector2(108, -74)) * MAP_SCALE
 
 
-func _process(delta: float) -> void:
-	_intro = maxf(0, _intro - delta)
+func _process(_delta: float) -> void:
 	queue_redraw()
 
 
@@ -49,10 +47,3 @@ func _draw() -> void:
 	draw_circle(pos, 7, INK, true, -1, true)
 	draw_set_transform(middle + pos, -van.rotation.y)
 	draw_colored_polygon([Vector2(0,-9), Vector2(6,6), Vector2(0,3), Vector2(-6,6)], AMBER)
-	draw_set_transform(Vector2.ZERO)
-	if _intro > 0:
-		var origin := Vector2(size.x*0.5, 28)
-		_panel(Rect2(origin - Vector2(360, 0), Vector2(720, 44)))
-		draw_string(font, origin + Vector2(-360, 28),
-			"W A S D   /   Setas     •     Espaço   Frear     •     R   Reiniciar     •     N   Ruído     •     M   Relevo",
-			HORIZONTAL_ALIGNMENT_CENTER, 720, 16, PAPER)
