@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://Scripts/hud.gd" id="4_hud"]
 [ext_resource type="Script" path="res://Scripts/surface_noise.gd" id="5_noise"]
 [ext_resource type="PackedScene" path="res://Scenes/options_menu.tscn" id="6_options"]
+[ext_resource type="Script" path="res://Scripts/occlusion.gd" id="7_occlusion"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
 sky_top_color = Color(0.2, 0.51, 0.74, 1)
@@ -17,6 +18,13 @@ ground_horizon_color = Color(0.95, 0.88, 0.83, 1)
 sky_material = SubResource("SkyMaterial")
 
 [sub_resource type="Environment" id="Winter"]
+resource_local_to_scene = true
+ssao_radius = 1.15
+ssao_intensity = 1.65
+ssao_power = 1.35
+ssao_detail = 0.6
+ssao_sharpness = 0.9
+ssao_light_affect = 0.18
 background_mode = 2
 sky = SubResource("Sky")
 ambient_light_source = 2
@@ -68,6 +76,9 @@ script = ExtResource("1_drive")
 [node name="Collision" type="CollisionShape3D" parent="Van"]
 position = Vector3(0, 1.1, 0)
 shape = SubResource("Body")
+
+[node name="Occlusion" type="Node" parent="."]
+script = ExtResource("7_occlusion")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 

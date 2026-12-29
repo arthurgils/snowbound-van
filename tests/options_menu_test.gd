@@ -82,6 +82,11 @@ func _run() -> void:
 	_click(menu.get_node("%Roughness"))
 	_check(not scene.roughness_enabled and scene.noise_enabled and not scene.normals_enabled,
 		"Roughness switch affected another setting")
+	_check(scene.get_node("Occlusion").enabled and menu.get_node("%Occlusion").button_pressed,
+		"Occlusion should be on by default")
+	_click(menu.get_node("%Occlusion"))
+	_check(not scene.get_node("Occlusion").enabled and not scene.roughness_enabled
+		and scene.noise_enabled and not scene.normals_enabled, "Occlusion switch failed")
 	_click(menu.get_node("%Resume"))
 	for i in 6:
 		await physics_frame
@@ -93,11 +98,13 @@ func _run() -> void:
 	_check(not paused and not tabs.is_visible_in_tree(), "Escape did not resume")
 	scene.free()
 	scene = _start()
-	_check(scene.noise_enabled and not scene.normals_enabled and not scene.roughness_enabled,
+	_check(scene.noise_enabled and not scene.normals_enabled and not scene.roughness_enabled
+		and not scene.get_node("Occlusion").enabled,
 		"Preferences not restored")
 	var options := scene.get_node("HUD/Options")
 	_check(options.get_node("%Noise").button_pressed and not options.get_node("%Normals").button_pressed
-		and not options.get_node("%Roughness").button_pressed,
+		and not options.get_node("%Roughness").button_pressed
+		and not options.get_node("%Occlusion").button_pressed,
 		"Switches do not match restored settings")
 	scene.free()
 	DirAccess.remove_absolute(settings)

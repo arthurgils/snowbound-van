@@ -55,7 +55,7 @@ Em **Opções → Gráficos**, alterne **Relevo (normal map)**. Nas duas captura
 
 As malhas compartilham uma `NoiseTexture2D` de 512 × 512 com `as_normal_map` e `bump_strength` de 1,6. A textura deriva da mesma instância de FastNoiseLite usada pela cor, antes das rampas de contraste. A projeção triplanar local mantém os detalhes alinhados durante o movimento. O valor de `normal_scale` é 0,76 no cenário e 0,18 na van e nas rodas.
 
-O mapa muda a resposta à luz e preserva a silhueta, a rugosidade e a colisão. Desligar **Ruído procedural** permite ver só o relevo. Para reproduzir as capturas das etapas 1 e 2, desligue a rugosidade. Desligar os três efeitos restaura os materiais originais. Alternar os efeitos reutiliza as texturas existentes.
+O mapa muda a resposta à luz e preserva a silhueta, a rugosidade e a colisão. Desligar **Ruído procedural** permite ver só o relevo. Para isolar os efeitos das etapas 1 e 2, desligue a rugosidade e a oclusão. Desligar os quatro efeitos restaura os materiais originais. Alternar os efeitos reutiliza as texturas existentes.
 
 ### Medição das normais em Compatibility
 
@@ -104,6 +104,34 @@ Godot 4.8, 1280 × 720, MSAA 2×, Mesa llvmpipe em CPU AMD EPYC 9V74. A câmera 
 | Ligado | 251,82 ms | 3,97 |
 
 A diferença de 5,78 ms ficou dentro da variação entre os blocos. A medição em CPU é inconclusiva quanto ao custo do efeito. A validação em Forward+ depende de um ambiente com Vulkan.
+
+## Etapa 4 — Oclusão ambiental
+
+Alterne **Esc → Gráficos → Oclusão ambiental** na largada. Observe as bases dos pinheiros e das balizas, a região sob o para-choque e as rodas. O controle inicia ligado e salva a preferência em `graphics.occlusion`.
+
+Em **Forward+**, o SSAO usa a profundidade e as normais visíveis na tela para sombrear as regiões de encontro das superfícies. O raio é de 1,15 m, com intensidade 1,65 e influência de 18% na luz direta. Para conferir no Godot, rode com F5 e compare os vãos entre a escada e a traseira, as caixas de roda e as camadas dos pinheiros.
+
+As sombras de contato complementam o SSAO e também funcionam em **Compatibility**. As capturas abaixo mostram apenas a contribuição dessas sombras, com a mesma luz em cada par.
+
+| Oclusão desligada | Oclusão ligada |
+|---|---|
+| [![Troncos sem contato](occlusion/off.webp)](occlusion/off.webp) | [![Sombras junto aos troncos](occlusion/on.webp)](occlusion/on.webp) |
+| [![Van sem contato](occlusion/van-off.webp)](occlusion/van-off.webp) | [![Sombras sob o chassi e os pneus](occlusion/van-on.webp)](occlusion/van-on.webp) |
+
+- A cena gera uma máscara R8 de 2048 × 2048 com mipmaps uma vez por carregamento. A projeção na neve acompanha as colinas e os barrancos. O tamanho de cada mancha varia com a altura do pinheiro. As balizas usam manchas menores.
+- Um único MultiMesh acompanha a van com cinco gradientes, um para o chassi e um por pneu. Eles ficam no plano da estrada, logo acima da água, enquanto a suspensão se move.
+- Em Compatibility, as energias da luz solar e da luz ambiente passaram para 0,32 e 0,73 para preservar detalhes nas áreas claras da neve. Esse ajuste independe do controle de oclusão. A iluminação de Forward+ foi preservada.
+
+### Medição das sombras de contato em Compatibility
+
+Godot 4.8, 1280 × 720, MSAA 2×, Mesa llvmpipe em CPU AMD EPYC 9V74. A câmera ficou na largada com o painel visível e os outros três efeitos ligados. Cada bloco teve cinco quadros de aquecimento e 20 medidos, na ordem desligado, ligado, ligado e desligado.
+
+| Sombras de contato | Tempo médio por quadro | FPS |
+|---|---:|---:|
+| Desligadas | 375,42 ms | 2,66 |
+| Ligadas | 372,67 ms | 2,68 |
+
+A diferença de 2,75 ms ficou dentro da variação de 4,47 ms entre os blocos com as sombras desligadas. A medição em CPU é inconclusiva. Os testes sem janela verificam o estado do SSAO. A imagem e o custo do SSAO em GPU com Forward+ seguem pendentes por falta de Vulkan neste ambiente.
 
 ## Referências
 - https://docs.godotengine.org/en/stable/tutorials/3d/environment_and_post_processing.html

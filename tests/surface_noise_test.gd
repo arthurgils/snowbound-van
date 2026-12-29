@@ -80,16 +80,32 @@ func _run() -> void:
 		and relief.get_pixel(0, 0) != relief.get_pixelv(relief.get_size() / 2),
 		"Expected a nonuniform normal map")
 
-	# Check independence, including roughness alone and all effects disabled.
-	for mask in 8:
+	var ao := scene.get_node("Occlusion")
+	var environment: Environment = scene.get_node("Environment").environment
+	var forward_plus := RenderingServer.get_current_rendering_method() == "forward_plus"
+	var plain := scene.get_node("Valley/Plain") as MeshInstance3D
+	var banks := scene.get_node("Valley/Snowbanks") as MeshInstance3D
+	var overlay := plain.material_overlay as ShaderMaterial
+	var contacts := scene.get_node("Van/VanContacts") as MultiMeshInstance3D
+	_check(contacts.multimesh.instance_count == 5, "Expected contacts for chassis and four tyres")
+	_check(overlay and overlay.get_shader_parameter("contact_mask") is ImageTexture,
+		"Missing snow contact mask")
+
+	# Occlusion must also work when all three material maps are off.
+	for mask in 16:
 		scene.noise_enabled = bool(mask & 1)
 		scene.normals_enabled = bool(mask & 2)
 		scene.roughness_enabled = bool(mask & 4)
+		ao.enabled = bool(mask & 8)
+		_check(environment.ssao_enabled == (ao.enabled and forward_plus), "SSAO switch failed")
+		_check(contacts.visible == ao.enabled, "Van contact switch failed")
+		_check(plain.material_overlay == (overlay if ao.enabled else null)
+			and banks.material_overlay == plain.material_overlay, "Snow contact switch failed")
 		for i in meshes.size():
 			var active := meshes[i].get_active_material(0) as StandardMaterial3D
 			var base := originals[i]
 			var label := "%s, mask %d" % [meshes[i].name, mask]
-			_check(active == (base if mask == 0 else variants[i]), "Unexpected material: " + label)
+			_check(active == (base if (mask & 7) == 0 else variants[i]), "Unexpected material: " + label)
 			_check(active.albedo_texture == (colors[i] if scene.noise_enabled else null),
 				"Colour switch failed: " + label)
 			if not scene.noise_enabled:
@@ -102,5 +118,5 @@ func _run() -> void:
 			if not scene.roughness_enabled:
 				_check(active.roughness == base.roughness, "Changed base roughness: " + label)
 	if not failed:
-		print("PASS: colour, normals and roughness on %d meshes, all eight material states" % meshes.size())
+		print("PASS: colour, normals, roughness and occlusion on %d meshes, all 16 combinations" % meshes.size())
 	quit(1 if failed else 0)

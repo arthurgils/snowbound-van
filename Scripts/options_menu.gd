@@ -21,6 +21,8 @@ var settings_path := "user://graphics.cfg"
 @onready var _noise: Button = %Noise
 @onready var _normals: Button = %Normals
 @onready var _roughness: Button = %Roughness
+@onready var _occlusion: Button = %Occlusion
+@onready var _shading := $"../../Occlusion"
 
 
 func _ready() -> void:
@@ -32,6 +34,7 @@ func _ready() -> void:
 	_noise.toggled.connect(_save_graphics)
 	_normals.toggled.connect(_save_graphics)
 	_roughness.toggled.connect(_save_graphics)
+	_occlusion.toggled.connect(_save_graphics)
 
 
 func _input(event: InputEvent) -> void:
@@ -60,6 +63,8 @@ func _load_graphics() -> void:
 		_scene.noise_enabled = config.get_value("graphics", "noise", _scene.noise_enabled)
 		_scene.normals_enabled = config.get_value("graphics", "normals", _scene.normals_enabled)
 		_scene.roughness_enabled = config.get_value("graphics", "roughness", _scene.roughness_enabled)
+		_shading.enabled = config.get_value("graphics", "occlusion", _shading.enabled)
+	_occlusion.button_pressed = _shading.enabled
 	_noise.button_pressed = _scene.noise_enabled
 	_normals.button_pressed = _scene.normals_enabled
 	_roughness.button_pressed = _scene.roughness_enabled
@@ -72,7 +77,10 @@ func _save_graphics(_pressed: bool) -> void:
 		_scene.normals_enabled = _normals.button_pressed
 	if _scene.roughness_enabled != _roughness.button_pressed:
 		_scene.roughness_enabled = _roughness.button_pressed
+	if _shading.enabled != _occlusion.button_pressed:
+		_shading.enabled = _occlusion.button_pressed
 	var config := ConfigFile.new()
+	config.set_value("graphics", "occlusion", _shading.enabled)
 	config.set_value("graphics", "noise", _scene.noise_enabled)
 	config.set_value("graphics", "normals", _scene.normals_enabled)
 	config.set_value("graphics", "roughness", _scene.roughness_enabled)
@@ -147,6 +155,7 @@ func _style_menu() -> void:
 	_tabs.get_tab_bar().focus_mode = FOCUS_ALL
 	_noise.draw.connect(_draw_switch.bind(_noise, "Varia a cor das superfícies."))
 	_normals.draw.connect(_draw_switch.bind(_normals, "Realça os detalhes com a luz."))
+	_occlusion.draw.connect(_draw_switch.bind(_occlusion, "Sombreia frestas e pontos de contato."))
 	_roughness.draw.connect(_draw_switch.bind(_roughness, "Varia o brilho do solo e da água."))
 
 
@@ -155,7 +164,7 @@ func _draw_switch(button: Button, description: String) -> void:
 	var track := AMBER if button.button_pressed else Color("718895")
 	button.draw_style_box(_box(track, 14), Rect2(center - Vector2(26, 14), Vector2(52, 28)))
 	button.draw_circle(center + Vector2(12 if button.button_pressed else -12, 0), 10, INK, true, -1, true)
-	button.draw_string(ThemeDB.fallback_font, Vector2(16, 60), description,
+	button.draw_string(ThemeDB.fallback_font, Vector2(16, button.size.y / 2 + 18), description,
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, ICE)
 
 
