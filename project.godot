@@ -20,6 +20,11 @@ toggle_noise={
 "events": [Object(InputEventKey,"physical_keycode":78)]
 }
 
+toggle_normals={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":77)]
+}
+
 [physics]
 common/physics_interpolation=true
 

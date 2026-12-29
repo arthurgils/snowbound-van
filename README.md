@@ -19,7 +19,8 @@ Dirija uma camper por uma estrada de montanha entre pinheiros, neve e curvas de 
 | S ou ↓ | Frear e, mantendo a tecla, dar ré |
 | Espaço | Frear até parar |
 | R | Reposicionar a van e a câmera no início |
-| N | Ligar ou desligar o ruído procedural dos materiais |
+| N | Alternar o ruído de cor |
+| M | Alternar o relevo aparente dos materiais (normal map) |
 
 O velocímetro mostra km/h e indica a ré. A seta no mapa acompanha a posição e a direção da van. Se ficar preso de frente para a neve, dê ré para sair.
 
@@ -38,7 +39,7 @@ As pastas seguem a organização usada no protótipo Forge.
 
 A direção é arcade. A pista é plana, com colisões nas margens e uma câmera que acompanha a van por trás. As faixas no chão representam marcas fixas de pneus. Não há deformação de neve, aderência variável, áudio ou clima dinâmico nesta etapa.
 
-O [primeiro experimento gráfico](docs/RENDERING.md#etapa-1--ruído-procedural) começa ligado. Para comparar, pare a van e pressione **N**. Observe a terra entre as marcas de pneus, a neve à sombra e a bagagem no teto da van.
+Os dois [efeitos gráficos](docs/RENDERING.md) começam ligados e funcionam de forma independente. Para comparar o relevo, pare a van e pressione **M**. Observe a luz nas margens de neve à esquerda e na lateral da van. Com **N** e **M** desligados, a cena volta aos materiais originais.
 
 ## Verificação
 
@@ -50,7 +51,7 @@ godot --headless --path . --fixed-fps 60 --script tests/drive_test.gd
 godot --headless --path . --fixed-fps 60 --script tests/surface_noise_test.gd
 ```
 
-Os testes verificam direção, rodas, câmera, reinício, colisões e a troca de materiais com **N**. Para conferir o teclado e a imagem em Forward+, execute também com F5.
+Os testes verificam direção, rodas, câmera, reinício, colisões e as quatro combinações de **N** e **M**. Para conferir o teclado e a imagem em Forward+, execute também com F5.
 
 ## Projeto
 
