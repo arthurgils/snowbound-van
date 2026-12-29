@@ -21,7 +21,7 @@ Normal map não deforma o terreno. Para sulcos ou afundamento dos pneus, testar 
 
 ## Etapa 1 — Ruído procedural
 
-O efeito começa ligado. Pressione **N** para alternar entre os materiais originais e os texturizados, ou ajuste `Noise Enabled` em `Main` antes de iniciar. A mudança afeta apenas a cor de base. Geometria, colisões, normais e rugosidade permanecem iguais.
+O efeito começa ligado. Pressione **N** para alternar o ruído de cor ou ajuste `Noise Enabled` em `Main` antes de iniciar. Para reproduzir as capturas desta etapa, desligue também o relevo com **M**. A mudança de cor preserva geometria, colisões, normais e rugosidade.
 
 | Sem ruído | Com ruído |
 |---|---|
@@ -44,6 +44,29 @@ Godot 4.8 estável, 1280 × 720, MSAA 2×, Mesa 25.0.7 llvmpipe em CPU AMD EPYC 
 | Ligado | 275,11 ms | 3,63 |
 
 O acréscimo médio foi de 39,36 ms por quadro (+16,7%) em renderização por software. A neve sob luz direta perde parte da variação nas áreas mais claras. O ambiente não oferecia GPU com Vulkan. A comparação visual e de desempenho em Forward+ continua pendente.
+
+## Etapa 2 — Normal map
+
+Pressione **M** para alternar o relevo aparente ou ajuste `Normals Enabled` em `Main` antes de iniciar. Nas duas capturas, o ruído de cor está ligado. Observe a margem de neve à esquerda, os pinheiros e a lateral da van.
+
+| Apenas ruído de cor | Ruído de cor e normal map |
+|---|---|
+| [![Relevo desligado](normals/off.webp)](normals/off.webp) | [![Relevo ligado](normals/on.webp)](normals/on.webp) |
+
+As sete malhas compartilham uma `NoiseTexture2D` de 512 × 512 com `as_normal_map` e `bump_strength` de 1,6. A textura deriva da mesma instância de FastNoiseLite usada pela cor, antes das rampas de contraste. A projeção triplanar local mantém os detalhes alinhados durante o movimento. O valor de `normal_scale` é 0,76 no cenário e 0,18 na van e nas rodas.
+
+O mapa muda a resposta à luz e preserva a silhueta, a rugosidade e a colisão. Desligar **N** permite ver só o relevo. Desligar ambos os efeitos restaura os materiais originais. Alternar os efeitos reutiliza as texturas existentes.
+
+### Medição das normais em Compatibility
+
+Usamos o mesmo procedimento da etapa 1 em Godot 4.8, 1280 × 720, MSAA 2× e Mesa llvmpipe na CPU AMD EPYC 9V74. O ruído de cor ficou ligado durante os quatro blocos. A câmera permaneceu na largada.
+
+| Normal map | Tempo médio por quadro | FPS |
+|---|---:|---:|
+| Desligado | 317,02 ms | 3,15 |
+| Ligado | 329,90 ms | 3,03 |
+
+A diferença média foi de 12,88 ms por quadro (+4,1%). Os dois blocos com o mapa desligado variaram de 297,87 a 336,17 ms, amplitude maior que a diferença observada. Esta medição é inconclusiva quanto ao custo do efeito. A validação em GPU com Forward+ permanece pendente por falta de Vulkan neste ambiente.
 
 ## Referências
 - https://docs.godotengine.org/en/stable/tutorials/3d/environment_and_post_processing.html

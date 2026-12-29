@@ -52,7 +52,7 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 	if _intro > 0:
 		var origin := Vector2(size.x*0.5, 28)
-		_panel(Rect2(origin - Vector2(300, 0), Vector2(600, 44)))
-		draw_string(font, origin + Vector2(-300, 28),
-			"W A S D   /   Setas     •     Espaço   Frear     •     R   Reiniciar     •     N   Ruído",
-			HORIZONTAL_ALIGNMENT_CENTER, 600, 16, PAPER)
+		_panel(Rect2(origin - Vector2(360, 0), Vector2(720, 44)))
+		draw_string(font, origin + Vector2(-360, 28),
+			"W A S D   /   Setas     •     Espaço   Frear     •     R   Reiniciar     •     N   Ruído     •     M   Relevo",
+			HORIZONTAL_ALIGNMENT_CENTER, 720, 16, PAPER)
