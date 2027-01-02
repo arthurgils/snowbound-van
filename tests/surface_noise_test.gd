@@ -81,7 +81,19 @@ func _run() -> void:
 		"Expected a nonuniform normal map")
 
 	var ao := scene.get_node("Occlusion")
-	var environment: Environment = scene.get_node("Environment").environment
+	var world := scene.get_node("Environment")
+	var environment: Environment = world.environment
+	var winter := environment.sky
+	var material := winter.sky_material as PanoramaSkyMaterial
+	_check(world.hdri_enabled and material and material.panorama, "Expected the winter panorama")
+	if material and material.panorama:
+		var image := material.panorama.get_image()
+		_check(image and image.get_width() == 2 * image.get_height(), "Expected a 2:1 panorama")
+		var sun: Vector3 = scene.get_node("WinterSun").global_basis.z
+		var u := fposmod(atan2(sun.x, -sun.z) / TAU, 1.0)
+		var v := acos(sun.y) / PI
+		var disc := image.get_pixel(int(u * image.get_width()), int(v * image.get_height()))
+		_check(disc.get_luminance() > 1.0, "Sun should retain HDR intensity and match WinterSun")
 	var forward_plus := RenderingServer.get_current_rendering_method() == "forward_plus"
 	var plain := scene.get_node("Valley/Plain") as MeshInstance3D
 	var banks := scene.get_node("Valley/Snowbanks") as MeshInstance3D
@@ -92,11 +104,19 @@ func _run() -> void:
 		"Missing snow contact mask")
 
 	# Occlusion must also work when all three material maps are off.
-	for mask in 16:
+	for mask in 32:
 		scene.noise_enabled = bool(mask & 1)
 		scene.normals_enabled = bool(mask & 2)
 		scene.roughness_enabled = bool(mask & 4)
 		ao.enabled = bool(mask & 8)
+		world.hdri_enabled = bool(mask & 16)
+		if mask & 16:
+			_check(environment.sky == winter and environment.ambient_light_source == Environment.AMBIENT_SOURCE_SKY,
+				"HDRI or ambient sky lighting missing")
+		else:
+			_check(environment.sky.sky_material is ProceduralSkyMaterial
+				and environment.ambient_light_source == Environment.AMBIENT_SOURCE_COLOR,
+				"Original sky or ambient lighting not restored")
 		_check(environment.ssao_enabled == (ao.enabled and forward_plus), "SSAO switch failed")
 		_check(contacts.visible == ao.enabled, "Van contact switch failed")
 		_check(plain.material_overlay == (overlay if ao.enabled else null)
@@ -118,5 +138,5 @@ func _run() -> void:
 			if not scene.roughness_enabled:
 				_check(active.roughness == base.roughness, "Changed base roughness: " + label)
 	if not failed:
-		print("PASS: colour, normals, roughness and occlusion on %d meshes, all 16 combinations" % meshes.size())
+		print("PASS: colour, normals, roughness, occlusion and HDRI on %d meshes, all 32 combinations" % meshes.size())
 	quit(1 if failed else 0)

@@ -22,6 +22,8 @@ var settings_path := "user://graphics.cfg"
 @onready var _normals: Button = %Normals
 @onready var _roughness: Button = %Roughness
 @onready var _occlusion: Button = %Occlusion
+@onready var _hdri: Button = %HDRI
+@onready var _world := $"../../Environment"
 @onready var _shading := $"../../Occlusion"
 
 
@@ -35,6 +37,7 @@ func _ready() -> void:
 	_normals.toggled.connect(_save_graphics)
 	_roughness.toggled.connect(_save_graphics)
 	_occlusion.toggled.connect(_save_graphics)
+	_hdri.toggled.connect(_save_graphics)
 
 
 func _input(event: InputEvent) -> void:
@@ -64,6 +67,8 @@ func _load_graphics() -> void:
 		_scene.normals_enabled = config.get_value("graphics", "normals", _scene.normals_enabled)
 		_scene.roughness_enabled = config.get_value("graphics", "roughness", _scene.roughness_enabled)
 		_shading.enabled = config.get_value("graphics", "occlusion", _shading.enabled)
+		_world.hdri_enabled = config.get_value("graphics", "hdri", _world.hdri_enabled)
+	_hdri.button_pressed = _world.hdri_enabled
 	_occlusion.button_pressed = _shading.enabled
 	_noise.button_pressed = _scene.noise_enabled
 	_normals.button_pressed = _scene.normals_enabled
@@ -79,7 +84,10 @@ func _save_graphics(_pressed: bool) -> void:
 		_scene.roughness_enabled = _roughness.button_pressed
 	if _shading.enabled != _occlusion.button_pressed:
 		_shading.enabled = _occlusion.button_pressed
+	if _world.hdri_enabled != _hdri.button_pressed:
+		_world.hdri_enabled = _hdri.button_pressed
 	var config := ConfigFile.new()
+	config.set_value("graphics", "hdri", _world.hdri_enabled)
 	config.set_value("graphics", "occlusion", _shading.enabled)
 	config.set_value("graphics", "noise", _scene.noise_enabled)
 	config.set_value("graphics", "normals", _scene.normals_enabled)
@@ -155,6 +163,7 @@ func _style_menu() -> void:
 	_tabs.get_tab_bar().focus_mode = FOCUS_ALL
 	_noise.draw.connect(_draw_switch.bind(_noise, "Varia a cor das superfícies."))
 	_normals.draw.connect(_draw_switch.bind(_normals, "Realça os detalhes com a luz."))
+	_hdri.draw.connect(_draw_switch.bind(_hdri, "Muda o céu, a luz ambiente e os reflexos."))
 	_occlusion.draw.connect(_draw_switch.bind(_occlusion, "Sombreia frestas e pontos de contato."))
 	_roughness.draw.connect(_draw_switch.bind(_roughness, "Varia o brilho do solo e da água."))
 

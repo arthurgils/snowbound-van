@@ -87,6 +87,12 @@ func _run() -> void:
 	_click(menu.get_node("%Occlusion"))
 	_check(not scene.get_node("Occlusion").enabled and not scene.roughness_enabled
 		and scene.noise_enabled and not scene.normals_enabled, "Occlusion switch failed")
+	var world := scene.get_node("Environment")
+	_check(world.hdri_enabled and menu.get_node("%HDRI").button_pressed, "HDRI should be on by default")
+	_click(menu.get_node("%HDRI"))
+	_check(not world.hdri_enabled and world.environment.sky.sky_material is ProceduralSkyMaterial
+		and not scene.get_node("Occlusion").enabled and not scene.roughness_enabled
+		and scene.noise_enabled and not scene.normals_enabled, "HDRI switch failed")
 	_click(menu.get_node("%Resume"))
 	for i in 6:
 		await physics_frame
@@ -99,12 +105,12 @@ func _run() -> void:
 	scene.free()
 	scene = _start()
 	_check(scene.noise_enabled and not scene.normals_enabled and not scene.roughness_enabled
-		and not scene.get_node("Occlusion").enabled,
+		and not scene.get_node("Occlusion").enabled and not scene.get_node("Environment").hdri_enabled,
 		"Preferences not restored")
 	var options := scene.get_node("HUD/Options")
 	_check(options.get_node("%Noise").button_pressed and not options.get_node("%Normals").button_pressed
 		and not options.get_node("%Roughness").button_pressed
-		and not options.get_node("%Occlusion").button_pressed,
+		and not options.get_node("%Occlusion").button_pressed and not options.get_node("%HDRI").button_pressed,
 		"Switches do not match restored settings")
 	scene.free()
 	DirAccess.remove_absolute(settings)
