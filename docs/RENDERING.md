@@ -183,6 +183,34 @@ Godot 4.8, 1280 × 720, MSAA 2× e Mesa 25.0.7 llvmpipe em CPU AMD EPYC 9V74. A 
 
 A média aumentou 40,71 ms por quadro (10,7%) na renderização por software. A captura da largada com a opção desligada foi idêntica à da etapa 5 com HDRI ativo. A aparência e o custo da penumbra variável em GPU com Forward+ seguem pendentes por falta de Vulkan neste ambiente.
 
+## Etapa 7 — Lagos e reflexos
+
+Os dois lagos ficam fora da área dirigível. O primeiro aparece à esquerda na largada e o segundo à direita no retorno. A [geometria das margens](../Levels/lake.gd) também define o contorno do minimapa e a área livre de pinheiros. A pista, os colisores e as 16 poças permanecem no lugar.
+
+| Céu | Local | Planar |
+|---|---|---|
+| [![Céu refletido](lakes/sky.webp)](lakes/sky.webp) | [![Reflexo com sonda](lakes/local.webp)](lakes/local.webp) | [![Reflexo com câmera espelhada](lakes/planar.webp)](lakes/planar.webp) |
+
+As três capturas usam o mesmo enquadramento e a mesma fase de ondulação em Compatibility. O controle **Esc → Gráficos → Reflexos nos lagos** salva o modo em `graphics.lake_reflections`. O [shader](../shaders/lake.gdshader) varia a cor entre o centro e a margem, acrescenta gelo junto à neve e pausa as ondas com o jogo. Os controles de ruído, normais e rugosidade também se aplicam aos lagos.
+
+- **Céu** usa o céu ativo como fonte de reflexão. As sondas, o SSR e a câmera espelhada ficam desligados.
+- **Local** usa uma `ReflectionProbe` com projeção em caixa por lago. Cada sonda captura o cenário estático e afeta somente a água. Em Forward+, o SSR complementa as sondas com objetos visíveis na tela. Esse efeito do ambiente também pode alcançar outros materiais reflexivos enquanto o lago estiver em vista.
+- **Planar** é o modo inicial. Os lagos compartilham o plano horizontal e um único `SubViewport`. A [câmera de reflexão](../Scripts/lake_reflections.gd) espelha a posição e a orientação da câmera principal. A água fica fora da captura para evitar realimentação. A textura tem metade da largura e da altura da vista, até 960 px de largura. O reflexo se mistura ao céu entre 90 e 110 m do centro do lago. A captura é suspensa se nenhuma caixa de delimitação próxima interceptar a vista.
+
+![Segundo lago no retorno](lakes/return.webp)
+
+### Medição em Compatibility
+
+Godot 4.8, 1280 × 720, MSAA 2×, Mesa 25.0.7 llvmpipe em CPU AMD EPYC 9V74. Câmera fixa na largada, painel visível e seis efeitos ativos. Foram medidos 20 quadros por bloco, na ordem Céu, Local, Planar, Planar, Local e Céu. O aquecimento foi de 16 quadros para a captura das sondas no modo Local e cinco nos demais.
+
+| Reflexos | Tempo médio por quadro | FPS |
+|---|---:|---:|
+| Céu | 419,30 ms | 2,38 |
+| Local | 406,63 ms | 2,46 |
+| Planar | 484,01 ms | 2,07 |
+
+O modo Planar custou em média 64,71 ms a mais por quadro (+15,4%) em relação a Céu. Os blocos de Local variaram de 356,98 a 456,29 ms, portanto a medição não permite concluir que Local seja mais rápido que Céu. Os números medem a renderização por software. A aparência e o custo do SSR em Forward+ seguem pendentes por falta de Vulkan neste ambiente.
+
 ## Referências
 - https://docs.godotengine.org/en/stable/classes/class_directionallight3d.html
 - https://docs.godotengine.org/en/stable/classes/class_light3d.html#class-light3d-property-light-angular-distance

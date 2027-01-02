@@ -24,7 +24,7 @@ As máscaras de contato da neve e da van são geradas por [occlusion.gd](../Scri
 
 O [panorama do jogo](../Assets/Skies/winter.exr) deriva de `sunrise.exr`, de Greg Zaal, da [Poly Haven](https://polyhaven.com/license). A imagem de origem acompanha o Blender 4.3.2 em `datafiles/studiolights/world/` sob [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). O [aviso original](../Assets/Skies/license.txt) foi copiado dessa pasta. O SHA-256 do EXR de origem é `b97206217e29763d62d9a65ad2d7058460acfb4824659e7a59f5bde374f21937`.
 
-O [gerador](../Assets/Source/winter_sky.gd) usa a parte do céu acima das árvores, substitui o campo por uma cor de neve abaixo do horizonte e acrescenta nuvens procedurais com semente fixa. O disco solar foi reposicionado para coincidir com a luz direcional da cena. O arquivo final é um OpenEXR linear de 1024 × 512, com 16 bits de ponto flutuante por canal RGB. As capturas da etapa 5 e do menu são do Godot.
+O [gerador](../Assets/Source/winter_sky.gd) usa a parte do céu acima das árvores, substitui o campo por uma cor de neve abaixo do horizonte e acrescenta nuvens procedurais com semente fixa. O disco solar foi reposicionado para coincidir com a luz direcional da cena. O arquivo final é um OpenEXR linear de 1024 × 512, com 16 bits de ponto flutuante por canal RGB. As capturas da etapa 5 são do Godot.
 
 ### Reprodução opcional
 
@@ -34,3 +34,7 @@ No Blender 4.3.2, abra `sunrise.exr` no editor de imagens e salve uma cópia em 
 godot --headless --path . --script Assets/Source/winter_sky.gd -- /caminho/para/sunrise.hdr
 godot --headless --path . --import
 ```
+
+## Lagos
+
+As margens, os rochedos com neve e a malha de água são originais do projeto e gerados em [lake.gd](../Levels/lake.gd). O [shader dos lagos](../shaders/lake.gdshader) calcula a ondulação e a faixa de gelo sem texturas externas. Os reflexos usam a cena e o céu já existentes. As imagens da etapa 7 e do menu foram capturadas no Godot 4.8.

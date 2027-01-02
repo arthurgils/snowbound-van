@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://Scripts/winter_environment.gd" id="8_environment"]
 [ext_resource type="Texture2D" path="res://Assets/Skies/winter.exr" id="9_winter"]
 [ext_resource type="Script" path="res://Scripts/winter_sun.gd" id="10_sun"]
+[ext_resource type="Script" path="res://Scripts/lake_reflections.gd" id="11_lakes"]
 
 [sub_resource type="PanoramaSkyMaterial" id="Panorama"]
 panorama = ExtResource("9_winter")
@@ -92,6 +93,20 @@ shape = SubResource("Body")
 
 [node name="Occlusion" type="Node" parent="."]
 script = ExtResource("7_occlusion")
+
+[node name="Lakes" type="Node3D" parent="."]
+process_mode = 3
+script = ExtResource("11_lakes")
+
+[node name="Mirror" type="SubViewport" parent="Lakes"]
+disable_3d = false
+size = Vector2i(640, 360)
+render_target_update_mode = 0
+
+[node name="Camera" type="Camera3D" parent="Lakes/Mirror"]
+physics_interpolation_mode = 2
+cull_mask = 5
+current = true
 
 [node name="HUD" type="CanvasLayer" parent="."]
 

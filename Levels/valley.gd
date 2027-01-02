@@ -32,6 +32,13 @@ class Puddle:
 		return depth * (1.0 - smoothstep(0.0, shoreline(local.angle()), local.length()))
 
 
+const Lake := preload("res://Levels/lake.gd")
+var lakes: Array[Lake] = [
+	Lake.new(Vector2(-43, -50), Vector2(33, 62)),
+	Lake.new(Vector2(123, -29), Vector2(33, 53)),
+]
+
+
 # Each circle stores its XZ centre and diameter in metres.
 var snow_contacts := PackedVector3Array()
 var route := PackedVector2Array()
@@ -53,6 +60,8 @@ func _ready() -> void:
 	_surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_road()
 	_peaks()
+	for lake in lakes:
+		lake.add_shore(self)
 	_commit_surface(_surface, "Landscape")
 	_add_puddles()
 	var banks := CollisionShape3D.new()
@@ -71,9 +80,18 @@ func _commit_surface(tool: SurfaceTool, label: String) -> void:
 	tool.set_material(mat)
 	var instance := MeshInstance3D.new()
 	instance.name = label
+	if label in ["Landscape", "Snowbanks"]:
+		instance.layers = Lake.SCENERY_LAYER # Static scenery captured by the lakes.
 	instance.mesh = tool.commit()
 	add_child(instance)
 	tool.clear()
+
+
+func _lake_clearance(p: Vector3) -> float:
+	var distance := INF
+	for lake in lakes:
+		distance = minf(distance, lake.clearance(p))
+	return distance
 
 
 func _road() -> void:
@@ -110,6 +128,7 @@ func _road() -> void:
 				jitter = 0.26
 			if absf(w) == 6.5:
 				y = _rng.randf_range(0.48, 1.05)
+				y *= lerpf(0.18, 1.0, smoothstep(6.0, 18.0, _lake_clearance(p + right * w)))
 			elif absf(w) == 9:
 				y = -0.08
 			row.append(p + right * (w + _rng.randf_range(-jitter, jitter)) + Vector3.UP*y)
@@ -125,7 +144,9 @@ func _road() -> void:
 				_pine(p + outwards * distance, _rng.randf_range(6, 16))
 			if i % 5 == 0:
 				var hill := p + outwards * _rng.randf_range(22, 33)
-				_ring(hill - Vector3.UP * 0.4, 13, 0, _rng.randf_range(2, 6), SNOW, 7, banks)
+				var height := _rng.randf_range(2, 6)
+				if _lake_clearance(hill) > 14.0:
+					_ring(hill - Vector3.UP * 0.4, 13, 0, height, SNOW, 7, banks)
 	for i in rows.size():
 		var a := rows[i-1]
 		var b := rows[i]
@@ -227,6 +248,9 @@ func _pine(p: Vector3, height: float) -> void:
 	var snow_line := _forest_rng.randf_range(0.058, 0.155)
 	if _forest_rng.randf() < 0.17:
 		height *= 0.53
+	# Consume the original random draws even where the forest opens onto water.
+	if _lake_clearance(p) < 3.0:
+		return
 	snow_contacts.append(Vector3(p.x, p.z, clampf(height * 0.49, 1.4, 6.0)))
 	_ring(p - Vector3.UP*0.12, height*0.032, height*0.02, height*0.49, Color("584849"), 5)
 	for tier in 3:

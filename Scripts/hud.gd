@@ -7,9 +7,15 @@ const MAP_SCALE := 0.34
 @onready var van := $"../../Van"
 @onready var valley := $"../../Valley"
 var _map := PackedVector2Array()
+var _lakes: Array[PackedVector2Array] = []
 
 
 func _ready() -> void:
+	for lake in valley.lakes:
+		var outline := PackedVector2Array()
+		for point in lake.shoreline:
+			outline.append(_map_point(point))
+		_lakes.append(outline)
 	for point in valley.route:
 		_map.append(_map_point(point))
 	_map.append(_map[0])
@@ -42,6 +48,8 @@ func _draw() -> void:
 	var middle := Vector2(size.x-95, size.y-108)
 	_panel(Rect2(middle - Vector2(67, 80), Vector2(134, 160)))
 	draw_set_transform(middle)
+	for outline in _lakes:
+		draw_colored_polygon(outline, Color("35869c"))
 	draw_polyline(_map, Color("a3c7cd"), 3.5, true)
 	var pos := _map_point(Vector2(van.position.x, van.position.z))
 	draw_circle(pos, 7, INK, true, -1, true)
