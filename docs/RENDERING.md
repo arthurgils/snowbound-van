@@ -55,7 +55,7 @@ Em **Opções → Gráficos**, alterne **Relevo (normal map)**. Nas duas captura
 
 As malhas compartilham uma `NoiseTexture2D` de 512 × 512 com `as_normal_map` e `bump_strength` de 1,6. A textura deriva da mesma instância de FastNoiseLite usada pela cor, antes das rampas de contraste. A projeção triplanar local mantém os detalhes alinhados durante o movimento. O valor de `normal_scale` é 0,76 no cenário e 0,18 na van e nas rodas.
 
-O mapa muda a resposta à luz e preserva a silhueta, a rugosidade e a colisão. Desligar **Ruído procedural** permite ver só o relevo. Para isolar os efeitos das etapas 1 e 2, desligue a rugosidade e a oclusão. Desligar os quatro efeitos restaura os materiais originais. Alternar os efeitos reutiliza as texturas existentes.
+O mapa muda a resposta à luz e preserva a silhueta, a rugosidade e a colisão. Desligar **Ruído procedural** permite ver só o relevo. Para isolar os efeitos das etapas 1 e 2, desligue a rugosidade, a oclusão e o céu HDRI. Desligar os cinco efeitos restaura os materiais e o céu originais. Alternar os efeitos reutiliza as texturas existentes.
 
 ### Medição das normais em Compatibility
 
@@ -133,7 +133,32 @@ Godot 4.8, 1280 × 720, MSAA 2×, Mesa llvmpipe em CPU AMD EPYC 9V74. A câmera 
 
 A diferença de 2,75 ms ficou dentro da variação de 4,47 ms entre os blocos com as sombras desligadas. A medição em CPU é inconclusiva. Os testes sem janela verificam o estado do SSAO. A imagem e o custo do SSAO em GPU com Forward+ seguem pendentes por falta de Vulkan neste ambiente.
 
+## Etapa 5 — Céu HDRI
+
+Abra **Esc → Gráficos → Céu HDRI**. A opção começa ligada e salva a preferência em `graphics.hdri`. O menu troca entre dois recursos `Sky` já carregados. Ao desligar, o céu procedural e a iluminação ambiente por cor voltam a funcionar como na etapa 4.
+
+| Céu procedural | Céu HDRI |
+|---|---|
+| [![Largada com céu procedural](hdri/off.webp)](hdri/off.webp) | [![Largada com HDRI](hdri/on.webp)](hdri/on.webp) |
+| [![Primeira poça com céu procedural](hdri/water-off.webp)](hdri/water-off.webp) | [![Primeira poça com HDRI](hdri/water-on.webp)](hdri/water-on.webp) |
+
+O `PanoramaSkyMaterial` usa um [panorama de inverno adaptado de um HDR da Poly Haven](ASSETS.md#céu-de-inverno). O céu contribui com 35% da luz ambiente para preservar o tom frio da neve e fornece os reflexos de ambiente dos materiais. A primeira poça reflete as cores e as nuvens do panorama. O reflexo de objetos locais fica para a etapa de lagos.
+
+A luz direcional mantém a posição, a intensidade e as sombras da etapa anterior. O teste de materiais lê a textura importada na direção de `WinterSun` e verifica se a luminância do sol permanece acima de 1. A câmera de verificação apontada nessa direção também confirmou o alinhamento visual.
+
+### Medição do céu em Compatibility
+
+Godot 4.8, 1280 × 720, MSAA 2×, Mesa 25.0.7 llvmpipe em CPU AMD EPYC 9V74. A van ficou parada na largada com a câmera e o painel fixos e os demais efeitos ligados. Cada bloco teve cinco quadros de aquecimento e 20 medidos, na ordem procedural, HDRI, HDRI e procedural.
+
+| Céu | Tempo médio por quadro | FPS |
+|---|---:|---:|
+| Procedural | 356,94 ms | 2,80 |
+| HDRI | 390,00 ms | 2,56 |
+
+O tempo médio aumentou 33,06 ms (9,3%). Os dois blocos com HDRI variaram de 364,27 a 415,73 ms, uma diferença maior que o aumento observado. A medição por software é inconclusiva quanto ao custo em GPU. A validação visual e de desempenho em Forward+ segue pendente por falta de Vulkan neste ambiente.
+
 ## Referências
+- https://docs.godotengine.org/en/stable/classes/class_panoramaskymaterial.html
 - https://docs.godotengine.org/en/stable/tutorials/3d/environment_and_post_processing.html
 - https://docs.godotengine.org/en/stable/tutorials/3d/standard_material_3d.html
 - https://docs.godotengine.org/en/stable/tutorials/3d/volumetric_fog.html

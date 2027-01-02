@@ -7,6 +7,14 @@
 [ext_resource type="Script" path="res://Scripts/surface_noise.gd" id="5_noise"]
 [ext_resource type="PackedScene" path="res://Scenes/options_menu.tscn" id="6_options"]
 [ext_resource type="Script" path="res://Scripts/occlusion.gd" id="7_occlusion"]
+[ext_resource type="Script" path="res://Scripts/winter_environment.gd" id="8_environment"]
+[ext_resource type="Texture2D" path="res://Assets/Skies/winter.exr" id="9_winter"]
+
+[sub_resource type="PanoramaSkyMaterial" id="Panorama"]
+panorama = ExtResource("9_winter")
+
+[sub_resource type="Sky" id="WinterSky"]
+sky_material = SubResource("Panorama")
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
 sky_top_color = Color(0.2, 0.51, 0.74, 1)
@@ -26,8 +34,9 @@ ssao_detail = 0.6
 ssao_sharpness = 0.9
 ssao_light_affect = 0.18
 background_mode = 2
-sky = SubResource("Sky")
-ambient_light_source = 2
+sky = SubResource("WinterSky")
+ambient_light_source = 3
+ambient_light_sky_contribution = 0.35
 ambient_light_color = Color(0.66, 0.79, 0.97, 1)
 ambient_light_energy = 0.86
 fog_enabled = true
@@ -46,6 +55,8 @@ script = ExtResource("5_noise")
 
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("Winter")
+script = ExtResource("8_environment")
+procedural_sky = SubResource("Sky")
 
 [node name="WinterSun" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-34, -44, 0)

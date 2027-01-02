@@ -31,7 +31,7 @@ Clique em **Opções** no canto superior direito ou pressione **Esc**. O jogo pa
 |---|---|
 | [![Opções gráficas](docs/options/graphics.webp)](docs/options/graphics.webp) | [![Comandos da van](docs/options/controls.webp)](docs/options/controls.webp) |
 
-Em **Gráficos**, ative ou desative o ruído procedural, o relevo, a rugosidade e a oclusão ambiental de forma independente. A cena muda na hora. O jogo salva as escolhas em `user://graphics.cfg` e as recupera na próxima partida. Os quatro efeitos começam ativos na primeira execução.
+Em **Gráficos**, ative ou desative o ruído procedural, o relevo, a rugosidade, a oclusão ambiental e o céu HDRI de forma independente. A cena muda na hora. O jogo salva as escolhas em `user://graphics.cfg` e as recupera na próxima partida. Os cinco efeitos começam ativos na primeira execução.
 
 Em **Controles**, consulte os comandos da van. Para navegar pelo teclado, use as setas laterais com as abas em foco, **Tab** para mudar o foco e **Enter** para selecionar.
 
@@ -40,6 +40,7 @@ Em **Controles**, consulte os comandos da van. Para navegar pelo teclado, use as
 As pastas seguem a organização usada no protótipo Forge.
 
 - `Assets/Models` contém modelos importados.
+- `Assets/Skies` contém o panorama HDR e a licença da imagem de origem.
 - `Assets/Source` contém fontes reproduzíveis de arte.
 - `Scenes` contém cenas do Godot.
 - `Levels` contém lógica e recursos de percurso.
@@ -61,7 +62,13 @@ Em **Opções → Gráficos → Rugosidade**, compare o brilho da terra, da lama
 
 Na largada, abra **Esc → Gráficos → Oclusão ambiental** e observe a neve junto aos troncos e às balizas à direita. A van também ganha sombras de contato sob o chassi e os quatro pneus. Em Forward+, a opção ativa ainda o SSAO, que sombreia frestas e superfícies próximas entre si.
 
-Desative os quatro [efeitos gráficos](docs/RENDERING.md) em **Opções → Gráficos** para ver os materiais originais.
+### Céu HDRI
+
+![Luz do céu de inverno sobre a van](docs/hdri/van.webp)
+
+Em **Esc → Gráficos → Céu HDRI**, compare as nuvens acima das montanhas, a luz sobre a neve e o reflexo na primeira poça. Desligar a opção restaura o céu procedural e a cor ambiente da etapa anterior. O panorama já vem no projeto e funciona offline.
+
+Desative os cinco [efeitos gráficos](docs/RENDERING.md) para ver os materiais e o céu originais.
 
 ## Verificação
 
@@ -74,12 +81,12 @@ godot --headless --path . --fixed-fps 60 --script tests/surface_noise_test.gd
 godot --headless --path . --fixed-fps 60 --script tests/options_menu_test.gd
 ```
 
-Os testes verificam direção, rodas, câmera, reinício, colisões, suspensão nas poças e as 16 combinações de efeitos. Também verificam a pausa, a navegação no menu e a recuperação das preferências. Para conferir o teclado e a imagem em Forward+, execute também com F5.
+Os testes verificam direção, rodas, câmera, reinício, colisões, suspensão nas poças, o alinhamento do sol e as 32 combinações de efeitos. Também verificam a pausa, a navegação no menu e a recuperação das preferências. Para conferir o teclado e a imagem em Forward+, execute também com F5.
 
 ## Projeto
 
 - [Design e escopo](docs/GDD.md)
 - [Experimentos gráficos](docs/RENDERING.md)
-- [Origem dos modelos e reprodução no Blender](docs/ASSETS.md)
+- [Origem dos modelos e do panorama HDR](docs/ASSETS.md)
 - [Fluxo dos agentes](docs/AGENTS.md) e [instruções](AGENTS.md)
 - [Padrões de contribuição e revisão por PR](CONTRIBUTING.md)
