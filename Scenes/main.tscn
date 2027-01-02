@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://Scripts/occlusion.gd" id="7_occlusion"]
 [ext_resource type="Script" path="res://Scripts/winter_environment.gd" id="8_environment"]
 [ext_resource type="Texture2D" path="res://Assets/Skies/winter.exr" id="9_winter"]
+[ext_resource type="Script" path="res://Scripts/winter_sun.gd" id="10_sun"]
 
 [sub_resource type="PanoramaSkyMaterial" id="Panorama"]
 panorama = ExtResource("9_winter")
@@ -64,6 +65,7 @@ light_color = Color(1, 0.88, 0.73, 1)
 light_energy = 1.35
 shadow_enabled = true
 directional_shadow_max_distance = 115.0
+script = ExtResource("10_sun")
 
 [node name="Valley" type="StaticBody3D" parent="."]
 script = ExtResource("3_route")

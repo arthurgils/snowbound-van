@@ -55,7 +55,7 @@ Em **Opções → Gráficos**, alterne **Relevo (normal map)**. Nas duas captura
 
 As malhas compartilham uma `NoiseTexture2D` de 512 × 512 com `as_normal_map` e `bump_strength` de 1,6. A textura deriva da mesma instância de FastNoiseLite usada pela cor, antes das rampas de contraste. A projeção triplanar local mantém os detalhes alinhados durante o movimento. O valor de `normal_scale` é 0,76 no cenário e 0,18 na van e nas rodas.
 
-O mapa muda a resposta à luz e preserva a silhueta, a rugosidade e a colisão. Desligar **Ruído procedural** permite ver só o relevo. Para isolar os efeitos das etapas 1 e 2, desligue a rugosidade, a oclusão e o céu HDRI. Desligar os cinco efeitos restaura os materiais e o céu originais. Alternar os efeitos reutiliza as texturas existentes.
+O mapa muda a resposta à luz e preserva a silhueta, a rugosidade e a colisão. Desligar **Ruído procedural** permite ver só o relevo. Para isolar os efeitos das etapas 1 e 2, desligue a rugosidade, a oclusão, o céu HDRI e as sombras suaves. Desligar os seis efeitos restaura os materiais, o céu e as sombras originais. Alternar os efeitos reutiliza as texturas existentes.
 
 ### Medição das normais em Compatibility
 
@@ -157,7 +157,35 @@ Godot 4.8, 1280 × 720, MSAA 2×, Mesa 25.0.7 llvmpipe em CPU AMD EPYC 9V74. A v
 
 O tempo médio aumentou 33,06 ms (9,3%). Os dois blocos com HDRI variaram de 364,27 a 415,73 ms, uma diferença maior que o aumento observado. A medição por software é inconclusiva quanto ao custo em GPU. A validação visual e de desempenho em Forward+ segue pendente por falta de Vulkan neste ambiente.
 
+## Etapa 6 — Sombras suaves
+
+Em **Esc → Gráficos → Sombras suaves**, compare as sombras projetadas pela van e pelos pinheiros. A opção inicia ligada e salva a preferência em `graphics.soft_shadows`. Os arquivos de configuração da etapa 5 mantêm as escolhas anteriores.
+
+| Etapa 5 | Sombras suaves |
+|---|---|
+| [![Van com as sombras anteriores](shadows/off.webp)](shadows/off.webp) | [![Bordas suaves na pista](shadows/on.webp)](shadows/on.webp) |
+| [![Pinheiros com as sombras anteriores](shadows/trees-off.webp)](shadows/trees-off.webp) | [![Bordas suaves na neve](shadows/trees-on.webp)](shadows/trees-on.webp) |
+
+O [controle de WinterSun](../Scripts/winter_sun.gd) mantém a direção do sol alinhada ao HDRI e preserva a intensidade da luz. O alcance passa de 115 para 144 m. As quatro faixas de distância do mapa de sombras se misturam nas transições. A primeira cobre cerca de 14,4 m, incluindo a van na câmera de perseguição. As sombras distantes começam a desaparecer a cerca de 104 m.
+
+- **Forward+** usa filtragem alta, desfoque de 1,15 e distância angular de 0,75° para variar a largura da penumbra conforme a distância entre o objeto e a superfície que recebe a sombra (PCSS).
+- **Compatibility** usa filtragem alta e desfoque fixo de 2,0. As capturas acima foram feitas nesse modo.
+- **Opção desligada** restaura a filtragem padrão do projeto, o alcance e as bordas da etapa 5. O filtro direcional é global e volta ao padrão ao sair da cena. A opção de oclusão controla separadamente as sombras de contato.
+
+### Medição em Compatibility
+
+Godot 4.8, 1280 × 720, MSAA 2× e Mesa 25.0.7 llvmpipe em CPU AMD EPYC 9V74. A câmera ficou fixa na largada, com a van parada, painel visível e os outros cinco efeitos ligados. Cada bloco teve cinco quadros de aquecimento e 20 medidos, na ordem desligado, ligado, ligado e desligado.
+
+| Sombras suaves | Tempo médio por quadro | FPS |
+|---|---:|---:|
+| Desligadas | 381,01 ms | 2,62 |
+| Ligadas | 421,72 ms | 2,37 |
+
+A média aumentou 40,71 ms por quadro (10,7%) na renderização por software. A captura da largada com a opção desligada foi idêntica à da etapa 5 com HDRI ativo. A aparência e o custo da penumbra variável em GPU com Forward+ seguem pendentes por falta de Vulkan neste ambiente.
+
 ## Referências
+- https://docs.godotengine.org/en/stable/classes/class_directionallight3d.html
+- https://docs.godotengine.org/en/stable/classes/class_light3d.html#class-light3d-property-light-angular-distance
 - https://docs.godotengine.org/en/stable/classes/class_panoramaskymaterial.html
 - https://docs.godotengine.org/en/stable/tutorials/3d/environment_and_post_processing.html
 - https://docs.godotengine.org/en/stable/tutorials/3d/standard_material_3d.html

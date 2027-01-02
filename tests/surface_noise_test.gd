@@ -103,13 +103,27 @@ func _run() -> void:
 	_check(overlay and overlay.get_shader_parameter("contact_mask") is ImageTexture,
 		"Missing snow contact mask")
 
-	# Occlusion must also work when all three material maps are off.
-	for mask in 32:
+	var light := scene.get_node("WinterSun")
+	var direction: Vector3 = light.global_basis.z
+	var energy: float = light.light_energy
+	_check(light.soft_shadows_enabled, "Soft shadows disabled on startup")
+	for mask in 64:
 		scene.noise_enabled = bool(mask & 1)
 		scene.normals_enabled = bool(mask & 2)
 		scene.roughness_enabled = bool(mask & 4)
 		ao.enabled = bool(mask & 8)
 		world.hdri_enabled = bool(mask & 16)
+		var soft := bool(mask & 32)
+		light.soft_shadows_enabled = soft
+		_check(light.shadow_enabled and light.global_basis.z == direction and light.light_energy == energy,
+			"Shadow switch changed the sun")
+		_check(light.directional_shadow_blend_splits == soft
+			and is_equal_approx(light.directional_shadow_max_distance, 144.0 if soft else 115.0)
+			and is_equal_approx(light.directional_shadow_fade_start, 0.72 if soft else 0.8),
+			"Unexpected cascade settings")
+		_check((light.light_angular_distance > 0.0) == (soft and forward_plus)
+			and (light.shadow_blur > 1.0 if soft else is_equal_approx(light.shadow_blur, 1.0)),
+			"Unexpected shadow filtering")
 		if mask & 16:
 			_check(environment.sky == winter and environment.ambient_light_source == Environment.AMBIENT_SOURCE_SKY,
 				"HDRI or ambient sky lighting missing")
@@ -138,5 +152,5 @@ func _run() -> void:
 			if not scene.roughness_enabled:
 				_check(active.roughness == base.roughness, "Changed base roughness: " + label)
 	if not failed:
-		print("PASS: colour, normals, roughness, occlusion and HDRI on %d meshes, all 32 combinations" % meshes.size())
+		print("PASS: colour, normals, roughness, occlusion, HDRI and shadows on %d meshes, all 64 combinations" % meshes.size())
 	quit(1 if failed else 0)
