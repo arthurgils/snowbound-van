@@ -4,6 +4,7 @@ const INK := Color("122b3c")
 const PAPER := Color("fff7e6")
 const AMBER := Color("ffb64a")
 const ICE := Color("b4d0d8")
+const REFLECTION_MODES := ["Céu", "Local", "Planar"]
 const ACTIONS := {
 	"drive_forward": "Acelerar",
 	"drive_back": "Frear e segurar para dar ré",
@@ -24,6 +25,8 @@ var settings_path := "user://graphics.cfg"
 @onready var _occlusion: Button = %Occlusion
 @onready var _hdri: Button = %HDRI
 @onready var _soft_shadows: Button = %SoftShadows
+@onready var _reflections: Button = %Reflections
+@onready var _lakes := $"../../Lakes"
 @onready var _sun := $"../../WinterSun"
 @onready var _world := $"../../Environment"
 @onready var _shading := $"../../Occlusion"
@@ -41,6 +44,7 @@ func _ready() -> void:
 	_occlusion.toggled.connect(_save_graphics)
 	_hdri.toggled.connect(_save_graphics)
 	_soft_shadows.toggled.connect(_save_graphics)
+	_reflections.pressed.connect(_cycle_reflections)
 
 
 func _input(event: InputEvent) -> void:
@@ -55,6 +59,10 @@ func _set_open(open: bool) -> void:
 	$"../Instruments".visible = not open
 	get_tree().paused = open
 	if open:
+		# Keep the active lake unobstructed while comparing reflection modes.
+		var right: bool = _lakes.lake_on_left()
+		_panel.set_anchor_and_offset(SIDE_LEFT, 1.0 if right else 0.0, -484 if right else 36, true)
+		_panel.set_anchor_and_offset(SIDE_RIGHT, 1.0 if right else 0.0, -36 if right else 484)
 		_tabs.get_tab_bar().grab_focus()
 
 
@@ -72,6 +80,9 @@ func _load_graphics() -> void:
 		_shading.enabled = config.get_value("graphics", "occlusion", _shading.enabled)
 		_world.hdri_enabled = config.get_value("graphics", "hdri", _world.hdri_enabled)
 		_sun.soft_shadows_enabled = config.get_value("graphics", "soft_shadows", _sun.soft_shadows_enabled)
+		var mode = config.get_value("graphics", "lake_reflections", _lakes.mode)
+		if mode is int and mode >= 0 and mode < REFLECTION_MODES.size():
+			_lakes.mode = mode
 	_soft_shadows.button_pressed = _sun.soft_shadows_enabled
 	_hdri.button_pressed = _world.hdri_enabled
 	_occlusion.button_pressed = _shading.enabled
@@ -80,7 +91,13 @@ func _load_graphics() -> void:
 	_roughness.button_pressed = _scene.roughness_enabled
 
 
-func _save_graphics(_pressed: bool) -> void:
+func _cycle_reflections() -> void:
+	_lakes.mode = (_lakes.mode + 1) % REFLECTION_MODES.size()
+	_reflections.queue_redraw()
+	_save_graphics()
+
+
+func _save_graphics(_pressed := false) -> void:
 	if _scene.noise_enabled != _noise.button_pressed:
 		_scene.noise_enabled = _noise.button_pressed
 	if _scene.normals_enabled != _normals.button_pressed:
@@ -94,6 +111,7 @@ func _save_graphics(_pressed: bool) -> void:
 	if _sun.soft_shadows_enabled != _soft_shadows.button_pressed:
 		_sun.soft_shadows_enabled = _soft_shadows.button_pressed
 	var config := ConfigFile.new()
+	config.set_value("graphics", "lake_reflections", _lakes.mode)
 	config.set_value("graphics", "soft_shadows", _sun.soft_shadows_enabled)
 	config.set_value("graphics", "hdri", _world.hdri_enabled)
 	config.set_value("graphics", "occlusion", _shading.enabled)
@@ -169,12 +187,21 @@ func _style_menu() -> void:
 	_tabs.add_theme_color_override("font_unselected_color", ICE)
 	_tabs.get_tab_bar().tab_alignment = TabBar.ALIGNMENT_CENTER
 	_tabs.get_tab_bar().focus_mode = FOCUS_ALL
+	_reflections.draw.connect(_draw_reflections)
 	_noise.draw.connect(_draw_switch.bind(_noise, "Varia a cor das superfícies."))
 	_normals.draw.connect(_draw_switch.bind(_normals, "Realça os detalhes com a luz."))
 	_soft_shadows.draw.connect(_draw_switch.bind(_soft_shadows, "Suaviza as bordas das sombras do sol."))
 	_hdri.draw.connect(_draw_switch.bind(_hdri, "Muda o céu, a luz ambiente e os reflexos."))
 	_occlusion.draw.connect(_draw_switch.bind(_occlusion, "Sombreia frestas e pontos de contato."))
 	_roughness.draw.connect(_draw_switch.bind(_roughness, "Varia o brilho do solo e da água."))
+
+
+func _draw_reflections() -> void:
+	var font := ThemeDB.fallback_font
+	_reflections.draw_string(font, Vector2(16, 43), "Alterne entre céu, local e planar.",
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, ICE)
+	_reflections.draw_string(font, Vector2(_reflections.size.x - 114, 33),
+		REFLECTION_MODES[_lakes.mode] + "  ›", HORIZONTAL_ALIGNMENT_RIGHT, 94, 17, AMBER)
 
 
 func _draw_switch(button: Button, description: String) -> void:

@@ -20,6 +20,11 @@ func _run() -> void:
 	root.add_child(scene)
 	await process_frame
 	var meshes := scene.find_children("*", "MeshInstance3D", true, false)
+	var lakes := scene.get_node("Lakes")
+	var water := lakes.get_node("Lake1").material_override as ShaderMaterial
+	for lake in lakes.find_children("*", "MeshInstance3D", false, false):
+		_check(lake.material_override == water, "Unshared lake shader")
+		meshes.erase(lake)
 	var originals: Array[StandardMaterial3D] = []
 	var variants: Array[StandardMaterial3D] = []
 	var normal_map: NoiseTexture2D
@@ -107,7 +112,13 @@ func _run() -> void:
 	var direction: Vector3 = light.global_basis.z
 	var energy: float = light.light_energy
 	_check(light.soft_shadows_enabled, "Soft shadows disabled on startup")
-	for mask in 64:
+	var mirror := lakes.get_node("Mirror") as SubViewport
+	var probes := lakes.find_children("*", "ReflectionProbe", false, false)
+	_check(probes.size() == 2, "Expected both reflection probes")
+	for mask in 192:
+		var mode := mask >> 6
+		if lakes.mode != mode:
+			lakes.mode = mode
 		scene.noise_enabled = bool(mask & 1)
 		scene.normals_enabled = bool(mask & 2)
 		scene.roughness_enabled = bool(mask & 4)
@@ -115,6 +126,15 @@ func _run() -> void:
 		world.hdri_enabled = bool(mask & 16)
 		var soft := bool(mask & 32)
 		light.soft_shadows_enabled = soft
+		_check(water.get_shader_parameter("noise_enabled") == scene.noise_enabled
+			and water.get_shader_parameter("normals_enabled") == scene.normals_enabled
+			and water.get_shader_parameter("roughness_enabled") == scene.roughness_enabled,
+			"Lake material switches failed")
+		_check(environment.ssr_enabled == (forward_plus and mode == lakes.Mode.LOCAL), "SSR switch failed")
+		for probe in probes:
+			_check(probe.visible == (mode == lakes.Mode.LOCAL), "Probe switch failed")
+		_check((mirror.render_target_update_mode == SubViewport.UPDATE_ALWAYS) == (mode == lakes.Mode.PLANAR),
+			"Mirror switch failed")
 		_check(light.shadow_enabled and light.global_basis.z == direction and light.light_energy == energy,
 			"Shadow switch changed the sun")
 		_check(light.directional_shadow_blend_splits == soft
@@ -152,5 +172,5 @@ func _run() -> void:
 			if not scene.roughness_enabled:
 				_check(active.roughness == base.roughness, "Changed base roughness: " + label)
 	if not failed:
-		print("PASS: colour, normals, roughness, occlusion, HDRI and shadows on %d meshes, all 64 combinations" % meshes.size())
+		print("PASS: %d material meshes and two lakes, all 192 graphics combinations" % meshes.size())
 	quit(1 if failed else 0)

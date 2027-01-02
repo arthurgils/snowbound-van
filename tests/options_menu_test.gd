@@ -102,6 +102,14 @@ func _run() -> void:
 	_check(not sun.soft_shadows_enabled and sun.shadow_enabled and not world.hdri_enabled
 		and not scene.get_node("Occlusion").enabled and not scene.roughness_enabled
 		and scene.noise_enabled and not scene.normals_enabled, "Soft shadows switch failed")
+	var lakes := scene.get_node("Lakes")
+	var reflections := menu.get_node("%Reflections")
+	_check(lakes.mode == lakes.Mode.PLANAR, "Expected planar reflections at startup")
+	_click(reflections)
+	_check(lakes.mode == lakes.Mode.SKY, "Sky mode unavailable")
+	_click(reflections)
+	_check(lakes.mode == lakes.Mode.LOCAL and not sun.soft_shadows_enabled
+		and not world.hdri_enabled, "Local reflections changed another preference")
 	_click(menu.get_node("%Resume"))
 	for i in 6:
 		await physics_frame
@@ -116,6 +124,7 @@ func _run() -> void:
 	_check(scene.noise_enabled and not scene.normals_enabled and not scene.roughness_enabled
 		and not scene.get_node("Occlusion").enabled and not scene.get_node("Environment").hdri_enabled,
 		"Preferences not restored")
+	_check(scene.get_node("Lakes").mode == scene.get_node("Lakes").Mode.LOCAL, "Reflection mode not restored")
 	var options := scene.get_node("HUD/Options")
 	_check(options.get_node("%Noise").button_pressed and not options.get_node("%Normals").button_pressed
 		and not options.get_node("%Roughness").button_pressed
@@ -130,8 +139,10 @@ func _run() -> void:
 	_check(config.load(settings) == OK and config.has_section_key("graphics", "soft_shadows"),
 		"Missing shadow preference")
 	config.erase_section_key("graphics", "soft_shadows")
+	config.erase_section_key("graphics", "lake_reflections")
 	config.save(settings)
 	scene = _start()
+	_check(scene.get_node("Lakes").mode == scene.get_node("Lakes").Mode.PLANAR, "Legacy reflection default")
 	_check(scene.get_node("WinterSun").soft_shadows_enabled and not scene.get_node("Environment").hdri_enabled,
 		"Legacy graphics settings should enable soft shadows and preserve the selected sky")
 	scene.free()

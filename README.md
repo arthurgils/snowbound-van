@@ -31,7 +31,7 @@ Clique em **Opções** no canto superior direito ou pressione **Esc**. O jogo pa
 |---|---|
 | [![Opções gráficas](docs/options/graphics.webp)](docs/options/graphics.webp) | [![Comandos da van](docs/options/controls.webp)](docs/options/controls.webp) |
 
-Em **Gráficos**, ative ou desative o ruído procedural, o relevo, a rugosidade, a oclusão ambiental, o céu HDRI e as sombras suaves de forma independente. A cena muda na hora. O jogo salva as escolhas em `user://graphics.cfg` e as recupera na próxima partida. Os seis efeitos começam ativos na primeira execução.
+Em **Gráficos**, ative ou desative o ruído procedural, o relevo, a rugosidade, a oclusão ambiental, o céu HDRI e as sombras suaves de forma independente. A cena muda na hora. O jogo salva as escolhas em `user://graphics.cfg` e as recupera na próxima partida. Os seis efeitos começam ativos na primeira execução. O modo de reflexo dos lagos também fica salvo.
 
 Em **Controles**, consulte os comandos da van. Para navegar pelo teclado, use as setas laterais com as abas em foco, **Tab** para mudar o foco e **Enter** para selecionar.
 
@@ -45,7 +45,7 @@ As pastas seguem a organização usada no protótipo Forge.
 - `Scenes` contém cenas do Godot.
 - `Levels` contém lógica e recursos de percurso.
 - `Scripts` contém comportamento de gameplay e interface.
-- `shaders` contém a projeção das sombras de contato na neve.
+- `shaders` contém os efeitos de água dos lagos e de contato na neve.
 - `tests` contém testes automatizados.
 
 ## Versão 0.1.0
@@ -72,7 +72,21 @@ Em **Esc → Gráficos → Céu HDRI**, compare as nuvens acima das montanhas, a
 
 Alterne **Esc → Gráficos → Sombras suaves** com a van parada. Observe a borda da sombra à direita da van e as sombras dos pinheiros na neve. A opção também prolonga o alcance das sombras do sol nas curvas. Desligá-la restaura as sombras da etapa 5. A oclusão ambiental continua independente.
 
-Desative os seis [efeitos gráficos](docs/RENDERING.md) para ver os materiais, o céu e as sombras originais.
+### Lagos e reflexos
+
+![Primeiro lago à esquerda da estrada](docs/lakes/drive.webp)
+
+Na largada, siga com **W** e observe o lago à esquerda antes da primeira curva. O segundo aparece à direita na volta pelo outro lado do vale. Os dois aparecem em azul no minimapa.
+
+Em **Esc → Gráficos → Reflexos nos lagos**, clique ou pressione **Enter** para percorrer os três modos. O painel abre do lado oposto ao lago para facilitar a comparação.
+
+| Modo | O que aparece na água |
+|---|---|
+| Céu | Reflexo do céu atual, sem captura local. |
+| Local | Sonda de reflexão da margem, com SSR adicional em Forward+. |
+| Planar (padrão) | Uma câmera espelhada acompanha a vista e reflete os pinheiros e as montanhas. |
+
+Para reduzir o custo de renderização, experimente **Local** ou **Céu**. A [comparação dos modos](docs/RENDERING.md#etapa-7--lagos-e-reflexos) mostra o primeiro lago no mesmo enquadramento. As poças e a suspensão continuam independentes dessa opção.
 
 ## Verificação
 
@@ -83,9 +97,10 @@ godot --headless --path . --import
 godot --headless --path . --fixed-fps 60 --script tests/drive_test.gd
 godot --headless --path . --fixed-fps 60 --script tests/surface_noise_test.gd
 godot --headless --path . --fixed-fps 60 --script tests/options_menu_test.gd
+godot --headless --path . --fixed-fps 60 --script tests/lakes_test.gd
 ```
 
-Os testes verificam direção, rodas, câmera, reinício, colisões, suspensão nas poças, o alinhamento do sol e as 64 combinações de efeitos. Também verificam a pausa, a navegação no menu e a recuperação das preferências. Para conferir o teclado e a imagem em Forward+, execute também com F5.
+Os testes verificam direção, rodas, câmera, reinício, colisões, suspensão nas poças, o alinhamento do sol e as 192 combinações de efeitos e modos de reflexo. Também verificam a câmera espelhada, a pausa, a navegação no menu e a recuperação das preferências. Para conferir o teclado e a imagem em Forward+, execute também com F5.
 
 ## Projeto
 
