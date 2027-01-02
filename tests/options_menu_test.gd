@@ -93,6 +93,15 @@ func _run() -> void:
 	_check(not world.hdri_enabled and world.environment.sky.sky_material is ProceduralSkyMaterial
 		and not scene.get_node("Occlusion").enabled and not scene.roughness_enabled
 		and scene.noise_enabled and not scene.normals_enabled, "HDRI switch failed")
+	var sun := scene.get_node("WinterSun")
+	var shadows := menu.get_node("%SoftShadows") as Button
+	_check(sun.soft_shadows_enabled and shadows.button_pressed, "Soft shadows should be on by default")
+	_check(root.get_visible_rect().encloses(menu.get_node("Panel").get_global_rect()),
+		"Graphics panel extends outside the viewport")
+	_click(shadows)
+	_check(not sun.soft_shadows_enabled and sun.shadow_enabled and not world.hdri_enabled
+		and not scene.get_node("Occlusion").enabled and not scene.roughness_enabled
+		and scene.noise_enabled and not scene.normals_enabled, "Soft shadows switch failed")
 	_click(menu.get_node("%Resume"))
 	for i in 6:
 		await physics_frame
@@ -112,6 +121,19 @@ func _run() -> void:
 		and not options.get_node("%Roughness").button_pressed
 		and not options.get_node("%Occlusion").button_pressed and not options.get_node("%HDRI").button_pressed,
 		"Switches do not match restored settings")
+	_check(not scene.get_node("WinterSun").soft_shadows_enabled
+		and not options.get_node("%SoftShadows").button_pressed, "Shadow setting not restored")
+	scene.free()
+
+	# A graphics.cfg from stage 5 has no shadow preference.
+	var config := ConfigFile.new()
+	_check(config.load(settings) == OK and config.has_section_key("graphics", "soft_shadows"),
+		"Missing shadow preference")
+	config.erase_section_key("graphics", "soft_shadows")
+	config.save(settings)
+	scene = _start()
+	_check(scene.get_node("WinterSun").soft_shadows_enabled and not scene.get_node("Environment").hdri_enabled,
+		"Legacy graphics settings should enable soft shadows and preserve the selected sky")
 	scene.free()
 	DirAccess.remove_absolute(settings)
 	if not failed:

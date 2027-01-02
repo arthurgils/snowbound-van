@@ -31,7 +31,7 @@ Clique em **Opções** no canto superior direito ou pressione **Esc**. O jogo pa
 |---|---|
 | [![Opções gráficas](docs/options/graphics.webp)](docs/options/graphics.webp) | [![Comandos da van](docs/options/controls.webp)](docs/options/controls.webp) |
 
-Em **Gráficos**, ative ou desative o ruído procedural, o relevo, a rugosidade, a oclusão ambiental e o céu HDRI de forma independente. A cena muda na hora. O jogo salva as escolhas em `user://graphics.cfg` e as recupera na próxima partida. Os cinco efeitos começam ativos na primeira execução.
+Em **Gráficos**, ative ou desative o ruído procedural, o relevo, a rugosidade, a oclusão ambiental, o céu HDRI e as sombras suaves de forma independente. A cena muda na hora. O jogo salva as escolhas em `user://graphics.cfg` e as recupera na próxima partida. Os seis efeitos começam ativos na primeira execução.
 
 Em **Controles**, consulte os comandos da van. Para navegar pelo teclado, use as setas laterais com as abas em foco, **Tab** para mudar o foco e **Enter** para selecionar.
 
@@ -68,7 +68,11 @@ Na largada, abra **Esc → Gráficos → Oclusão ambiental** e observe a neve j
 
 Em **Esc → Gráficos → Céu HDRI**, compare as nuvens acima das montanhas, a luz sobre a neve e o reflexo na primeira poça. Desligar a opção restaura o céu procedural e a cor ambiente da etapa anterior. O panorama já vem no projeto e funciona offline.
 
-Desative os cinco [efeitos gráficos](docs/RENDERING.md) para ver os materiais e o céu originais.
+### Sombras suaves
+
+Alterne **Esc → Gráficos → Sombras suaves** com a van parada. Observe a borda da sombra à direita da van e as sombras dos pinheiros na neve. A opção também prolonga o alcance das sombras do sol nas curvas. Desligá-la restaura as sombras da etapa 5. A oclusão ambiental continua independente.
+
+Desative os seis [efeitos gráficos](docs/RENDERING.md) para ver os materiais, o céu e as sombras originais.
 
 ## Verificação
 
@@ -81,7 +85,7 @@ godot --headless --path . --fixed-fps 60 --script tests/surface_noise_test.gd
 godot --headless --path . --fixed-fps 60 --script tests/options_menu_test.gd
 ```
 
-Os testes verificam direção, rodas, câmera, reinício, colisões, suspensão nas poças, o alinhamento do sol e as 32 combinações de efeitos. Também verificam a pausa, a navegação no menu e a recuperação das preferências. Para conferir o teclado e a imagem em Forward+, execute também com F5.
+Os testes verificam direção, rodas, câmera, reinício, colisões, suspensão nas poças, o alinhamento do sol e as 64 combinações de efeitos. Também verificam a pausa, a navegação no menu e a recuperação das preferências. Para conferir o teclado e a imagem em Forward+, execute também com F5.
 
 ## Projeto
 
